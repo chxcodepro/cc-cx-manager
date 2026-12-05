@@ -1,7 +1,7 @@
 {
   "name": "cc-cx-manager",
   "productName": "CC-CX Manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Claude Code 与 Codex 配置管理器：可视化编辑 settings.json / env / config.toml / .env，附全部参数中文说明与推荐值（Windows / macOS / Linux）",
   "author": {
     "name": "chxcode",

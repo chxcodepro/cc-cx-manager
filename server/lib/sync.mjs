@@ -2,9 +2,10 @@
 // 让管理器在 Claude Code / Codex 升级后自动认识新增参数（未翻译的会标注出来）
 import { extractClaudeSettingsFromBinary } from './claude-schema.mjs';
 import { flattenCodexSchema } from './codex-schema.mjs';
-import { parseClaudeEnvDoc } from './env-docs.mjs';
-import { findClaudeBinary, installedVersion, codexFeaturesList } from './versions.mjs';
-import { loadBase, writeCache, getCatalog } from './catalog.mjs';
+import { parseClaudeEnvDoc, parseCodexEnvDoc } from './env-docs.mjs';
+import { parseFeaturesRust, featureItems } from './codex-features.mjs';
+import { findClaudeBinary, installedVersion } from './versions.mjs';
+import { writeCache, getCatalog } from './catalog.mjs';
 
 async function fetchText(url, timeout = 20000) {
   const ctl = new AbortController();
@@ -20,6 +21,17 @@ async function fetchText(url, timeout = 20000) {
 
 function now() {
   return new Date().toISOString();
+}
+
+export async function fetchCodexSource(version, file) {
+  let lastErr;
+  for (const url of [
+    `https://raw.githubusercontent.com/openai/codex/rust-v${version}/codex-rs/${file}`,
+    `https://cdn.jsdelivr.net/gh/openai/codex@rust-v${version}/codex-rs/${file}`,
+  ]) {
+    try { return await fetchText(url); } catch (e) { lastErr = e; }
+  }
+  throw new Error('下载 Codex 官方定义失败：' + lastErr?.message);
 }
 
 export async function syncClaudeSettings() {
@@ -59,26 +71,32 @@ export async function syncCodexConfig() {
     }
   }
   if (!schema) throw new Error('下载 Codex 官方 schema 失败：' + (lastErr?.message || ''));
-  const items = flattenCodexSchema(schema).filter((i) => !i.key.startsWith('features.'));
+  const items = flattenCodexSchema(schema).filter((i) => i.key !== 'features' && !i.key.startsWith('features.'));
+  if (items.length < 50) throw new Error('Codex schema 解析结果过少，已放弃');
   writeCache('codex-config', { meta: { version: ver, source: urls[0], generatedAt: now() }, items });
   return { version: ver, count: items.length };
 }
 
 export async function syncCodexFeatures() {
   const ver = await installedVersion('codex');
-  const rows = await codexFeaturesList();
-  if (!rows) throw new Error('执行 codex features list 失败');
-  const bundled = loadBase('codex-features');
-  const known = new Map((bundled.items || []).map((i) => [i.key, i]));
-  const items = rows.map((r) => {
-    const key = `features.${r.key}`;
-    const old = known.get(key) || {};
-    return { ...old, key, type: 'boolean', stage: r.stage, default: r.enabled };
-  });
-  // 保留旧别名等未在列表中的条目
-  for (const [k, v] of known) if (!items.some((i) => i.key === k)) items.push(v);
-  writeCache('codex-features', { meta: { version: ver || '0', source: 'codex features list', generatedAt: now() }, items });
-  return { version: ver, count: rows.length };
+  if (!ver) throw new Error('没有检测到 Codex CLI');
+  const [lib, legacy] = await Promise.all([
+    fetchCodexSource(ver, 'features/src/lib.rs'),
+    fetchCodexSource(ver, 'features/src/legacy.rs'),
+  ]);
+  const items = featureItems(parseFeaturesRust(lib, legacy));
+  if (items.length < 20) throw new Error('功能开关解析结果过少，已放弃');
+  writeCache('codex-features', { meta: { version: ver, source: `openai/codex@rust-v${ver} features/src/lib.rs + legacy.rs`, generatedAt: now() }, items });
+  return { version: ver, count: items.length };
+}
+
+export async function syncCodexEnv() {
+  const ver = await installedVersion('codex');
+  const source = 'https://learn.chatgpt.com/docs/config-file/environment-variables.md';
+  const items = parseCodexEnvDoc(await fetchText(source));
+  if (items.length < 5) throw new Error('Codex 环境变量文档解析结果过少，已放弃');
+  writeCache('codex-env', { meta: { version: ver || '0', source, generatedAt: now() }, items });
+  return { version: ver, count: items.length };
 }
 
 /** 依次执行全部同步步骤，单步失败不影响其他步骤 */
@@ -87,7 +105,8 @@ export async function syncAll() {
     ['claude-settings', '从本机 Claude Code 程序提取 settings 参数', syncClaudeSettings],
     ['claude-env', '从官方文档同步 Claude Code 环境变量', syncClaudeEnv],
     ['codex-config', '下载与本机 Codex 版本对应的官方 schema', syncCodexConfig],
-    ['codex-features', '读取本机 Codex 的功能开关列表', syncCodexFeatures],
+    ['codex-features', '从对应版本官方源码同步功能开关与默认值', syncCodexFeatures],
+    ['codex-env', '从官方文档同步 Codex 环境变量', syncCodexEnv],
   ];
   const results = [];
   for (const [id, label, fn] of steps) {

@@ -199,8 +199,9 @@ const SAFE_GLOBALS = new Set([
   'Infinity', 'NaN', 'undefined', 'encodeURIComponent', 'decodeURIComponent', 'Date', 'BigInt',
 ]);
 
-// 压缩标识符 → zod 构造器（2.1.x 版本中的命名；新版本若变化会退化为 unknown，不影响其他键）
-function buildScope(ctx) {
+// 压缩标识符 → zod 构造器；优先从 schema 识别名称，旧名称仅作兜底。
+function buildScope(ctx, schemaText) {
+  schemaText = ctx?.schemaText || schemaText;
   const resolved = new Map();
   const known = {
     r: () => makeNode('string'),
@@ -222,6 +223,45 @@ function buildScope(ctx) {
     e: [],
     n: false,
   };
+  // 从语义稳定的字段识别构造器，避免每次上游压缩改名都破坏类型和嵌套字段。
+  const id = '([A-Za-z_$][\\w$]*)';
+  const anchors = {
+    string: `\\$schema:\\(\\)=>${id}\\(\\)`,
+    boolean: `respectGitignore:\\(\\)=>${id}\\(\\)`,
+    number: `feedbackSurveyRate:\\(\\)=>${id}\\(\\)`,
+    object: `fileSuggestion:\\(\\)=>${id}\\(\\{`,
+    array: `companyAnnouncements:\\(\\)=>${id}\\(`,
+    enum: `spinnerVerbs:\\(\\)=>[\\w$]+\\(\\{mode:${id}\\(`,
+    literal: `fileSuggestion:\\(\\)=>[\\w$]+\\(\\{type:${id}\\(`,
+    lazy: `env:\\(\\)=>${id}\\(\\(\\)=>`,
+    preprocess: `modelSettings:\\(\\)=>${id}\\(\\(`,
+    record: `pluginConfigs:\\(\\)=>${id}\\(`,
+  };
+  const names = Object.fromEntries(Object.entries(anchors).map(([kind, pattern]) => [kind, new RegExp(pattern).exec(schemaText)?.[1]]));
+  const envHelper = /env:\(\)=>[\w$]+\(\(\)=>([\w$]+)\(\)/.exec(schemaText)?.[1];
+  if (envHelper && ctx?.win) {
+    const def = findDefinition(ctx.win, ctx.rel, envHelper);
+    names.memo = /^([\w$]+)\(\(\)=>/.exec(def?.text || '')?.[1];
+  }
+  if (names.string && names.boolean && names.object) {
+    // 旧名称可能已被复用（例如 T 从 literal 变为 number、n 从参数变为 string）。
+    for (const k of ['r', 'v', 'I', 'c', 'R', 'B', 'T', 'Ve', 'he', 'Dl', 'De', 'n']) delete known[k];
+    const constructors = {
+      string: () => makeNode('string'), boolean: () => makeNode('boolean'), number: () => makeNode('number'),
+      object: (shape) => makeNode('object', { shape: shape || {} }),
+      array: (element) => makeNode('array', { element }),
+      enum: (values) => makeNode('enum', { values: Array.isArray(values) ? values : [] }),
+      literal: (value) => makeNode('literal', { value }),
+      record: (k, v) => makeNode('record', { keyNode: k, value: v === undefined ? k : v }),
+      lazy: (fn) => safeCall(fn), preprocess: (_fn, schema) => schema,
+      memo: (fn) => fn,
+      union: (options) => makeNode('union', { options: Array.isArray(options) ? options : [] }),
+    };
+    if (names.string) {
+      names.union = new RegExp(`${id}\\(\\[${names.string.replace(/[$]/g, '\\$')}\\(\\),`).exec(schemaText)?.[1];
+    }
+    for (const [kind, name] of Object.entries(names)) if (name) known[name] = constructors[kind];
+  }
   let depth = 0;
   const scope = new Proxy(known, {
     has(t, k) {
@@ -265,7 +305,7 @@ function buildScope(ctx) {
 function evaluateObjectText(objText, ctx) {
   // 去掉末尾展开的注册表拼接（单独处理）
   const cleaned = objText.replace(/,\.\.\.[A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*\(e\),\(l\)=>\(\)=>l\)\}$/, '}');
-  const scope = buildScope(ctx);
+  const scope = buildScope(ctx, objText);
   // eslint-disable-next-line no-new-func
   const fn = new Function('scope', `with (scope) { return (${cleaned}); }`);
   return fn(scope);
@@ -392,7 +432,7 @@ export function schemaTextToItems({ main, extras = [], win, rel }) {
   const items = [];
   const topKeys = [];
   const sources = [main, ...extras];
-  const ctx = win ? { win, rel } : null;
+  const ctx = { ...(win ? { win, rel } : {}), schemaText: main };
   for (const text of sources) {
     let obj;
     try {
@@ -423,5 +463,10 @@ export function schemaTextToItems({ main, extras = [], win, rel }) {
 }
 
 export function extractClaudeSettingsFromBinary(binPath) {
-  return schemaTextToItems(extractSchemaTextFromBinary(binPath));
+  const result = schemaTextToItems(extractSchemaTextFromBinary(binPath));
+  const types = new Map(result.items.map((i) => [i.key, i.type]));
+  for (const [key, type] of Object.entries({ model: 'string', 'permissions.allow': 'string[]', 'sandbox.enabled': 'boolean' })) {
+    if (types.get(key) !== type) throw new Error(`Claude Code schema 提取不完整：${key} 类型异常，已放弃同步`);
+  }
+  return result;
 }

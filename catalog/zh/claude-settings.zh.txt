@@ -1,4 +1,4 @@
-# Claude Code settings.json 中文叠加层（对应 Claude Code 2.1.327）
+# Claude Code settings.json 中文叠加层（对应 Claude Code 2.1.337）
 # 格式：key | 标题 | 分类 | 说明 | 推荐值(JSON) | 推荐理由 | 扩展（;; 分隔）
 # 适用文件：~/.claude/settings.json（用户）、.claude/settings.json（项目）、.claude/settings.local.json（本地）、managed-settings.json（托管）
 
@@ -91,7 +91,7 @@ managedSourcesBehavior | 托管来源合并方式 | enterprise | 多个托管来
 allowedProviders | 允许的 API 提供方 | enterprise | 仅托管设置可用：限定本机可以使用的 API 提供方，例如 anthropic（Anthropic 官方 API）、customEndpoint（自定义地址）、bedrock、vertex、foundry、anthropicAws、mantle、gateway。 | | | ;; scopes=managed ;; tags=enterprise,managed-only,security ;; enum=anthropic:Anthropic 官方,customEndpoint:自定义端点,bedrock:Amazon Bedrock,vertex:Google Vertex,foundry:Microsoft Foundry,anthropicAws:Claude Platform on AWS,mantle:Mantle,gateway:企业网关
 forceRemoteSettingsRefresh | 启动前强制拉取远程策略 | enterprise | 在托管设置中设置后，CLI 启动时会阻塞，直到成功获取最新的远程托管设置；获取失败则直接退出。 | | | ;; scopes=managed ;; tags=enterprise,managed-only
 requiredMinimumVersion | 最低允许版本 | enterprise | 允许启动的最低 Claude Code 版本，低于此版本会在启动时退出并提示升级。只在托管设置中生效。 | | | ;; scopes=managed ;; tags=enterprise,managed-only ;; ex="2.1.300"
-requiredMaximumVersion | 最高允许版本 | enterprise | 允许启动的最高 Claude Code 版本，高于此版本会退出并提示安装批准的版本。只在托管设置中生效。 | | | ;; scopes=managed ;; tags=enterprise,managed-only ;; ex="2.1.327"
+requiredMaximumVersion | 最高允许版本 | enterprise | 允许启动的最高 Claude Code 版本，高于此版本会退出并提示安装批准的版本。只在托管设置中生效。 | | | ;; scopes=managed ;; tags=enterprise,managed-only ;; ex="2.1.337"
 claudeMd | 组织级 CLAUDE.md | enterprise | 以组织托管记忆的形式注入的 CLAUDE.md 风格指令文本。只在托管设置中生效。 | | | ;; scopes=managed ;; tags=enterprise,managed-only
 pluginTrustMessage | 插件信任提示附言 | enterprise | 在安装插件前的信任警告后追加的自定义说明，例如「内部市场的插件均已审核」。只在托管设置中生效。 | | | ;; scopes=managed ;; tags=enterprise,managed-only
 channelsEnabled | 允许频道推送 | enterprise | 组织层面是否允许频道通知（具备 claude/channel 能力的 MCP 服务器向会话推送消息）。claude.ai Team / Enterprise 默认关闭；Console 在没有托管设置时默认开启。开启后用户可用 --channels 选择服务器。 | | | ;; tags=enterprise
@@ -123,13 +123,13 @@ modelOverrides | 模型 ID 映射 | model | 把 Anthropic 模型 ID（如 claude
 modelPicker | /model 选择器定制 | model | 定制 /model 选择器：按顺序列出模型并使用你自己的名称，不受内置列表和版本更新影响。只在托管设置、--settings / SDK 与用户设置中生效（项目设置无效）。 | | | ;; scopes=user,managed ;; tags=advanced
 modelPicker.options | 选择器条目 | model | 在 /model 选择器中按顺序显示的条目，每项含模型 ID 与显示名称等。 | | | ;; scopes=user,managed ;; ex=[{"model":"claude-opus-5-5","label":"Opus 5.5（主力）"}]
 modelPicker.replaceBuiltInOptions | 替换内置条目 | model | 为 true 时选择器只显示 Default 和你的条目，隐藏内置列表、网关发现的模型和 ANTHROPIC_CUSTOM_MODEL_OPTION；否则你的条目追加在内置列表之后。 | | | ;; scopes=user,managed
-modelPricing | 自定义计价 | model | 用组织签约价格而不是公开价格估算花费，影响 /cost、状态栏、SDK total_cost_usd、--max-budget-usd 以及 OpenTelemetry 成本指标（仍为美元估算，不是账单）。 | | | ;; tags=enterprise,advanced
-modelPricing.multiplier | 价格倍率 | model | 对所有模型的公开价格统一乘以此倍率（0~10），例如 0.8 表示八折。 | | | ;; min=0 ;; max=10 ;; tags=advanced
-modelPricing.overrides | 按模型覆盖价格 | model | 按模型分别指定每百万 token 的输入、输出、缓存读取、缓存写入价格（美元）。 | | | ;; tags=advanced
+modelPricing | 自定义计价 | model | 用组织签约价格估算花费，影响 /cost、状态栏、SDK、预算限制和监控；仍为美元估算。只读取托管设置，或无托管值时由管理服务商的宿主提供；用户、项目、本地和 --settings 中无效。 | | | tags=enterprise,advanced,managed-only ;; scopes=managed
+modelPricing.multiplier | 价格倍率 | model | 对全部计算出的费用（含覆盖价格）乘以此倍率，范围大于 0 且不超过 10，例如 0.8 表示八折。 | | | max=10 ;; tags=advanced,managed-only ;; scopes=managed
+modelPricing.overrides | 按模型覆盖价格 | model | 按模型指定每百万 token 的输入、输出、缓存读取及五分钟、一小时缓存写入价格（美元）；长提示可另设阈值和价格。覆盖项按填写价格计费，不再另加快速模式或美国数据驻留附加费。 | | | tags=advanced,managed-only ;; scopes=managed
 modelPricing.overrides.*.input | 输入单价 | model | 每百万输入 token 的价格（美元）。 | | | ;; u=$/MTok
 modelPricing.overrides.*.output | 输出单价 | model | 每百万输出 token 的价格（美元）。 | | | ;; u=$/MTok
 modelPricing.overrides.*.cacheRead | 缓存读取单价 | model | 每百万缓存读取 token 的价格（美元）。 | | | ;; u=$/MTok
-modelPricing.overrides.*.cacheWrite | 缓存写入单价 | model | 每百万缓存写入 token 的价格（美元）。 | | | ;; u=$/MTok
+modelPricing.overrides.*.cacheWrite | 旧缓存写入单价 | model | 五分钟和一小时缓存写入价格未分别填写时的回退值；旧版客户端仍要求此字段。单位为美元／百万 token。 | | | u=$/MTok
 effortLevel | 推理强度 | model | 为支持的模型持久保存的推理强度：low、medium、high、xhigh。强度越高思考越充分，但更慢、消耗更多 token。会话中可用 /effort 调整。 | "high" | 写代码时质量与速度的平衡点；遇到复杂问题可临时 /effort xhigh | enum=low:低,medium:中,high:高,xhigh:超高
 maxEffortLevel | 推理强度上限 | model | 推理强度的上限，任何来源（/effort、/model、--effort、CLAUDE_CODE_EFFORT_LEVEL、模型默认值）高于它都会被压到此值，对所有提供方生效。 | | 想控制成本时可设上限 | enum=low:低,medium:中,high:高,xhigh:超高,max:最高
 modelSettings | 按模型单独设置 | model | 以规范模型名为键，为单个模型分别设置推理强度、强度上限和自动压缩窗口。规范名也匹配其带日期、[1m]、Bedrock 等写法的变体。 | | | ;; ex={"claude-opus-5-5":{"effortLevel":"high"}}

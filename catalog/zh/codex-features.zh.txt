@@ -1,4 +1,4 @@
-# Codex [features] 功能开关中文叠加层（对应 Codex CLI 0.170.0，来源 codex-rs/features/src/lib.rs 与 codex features list）
+# Codex [features] 功能开关中文叠加层（对应 Codex CLI 0.174.0，来源 codex-rs/features/src/lib.rs 与 codex features list）
 # 用法：在 config.toml 的 [features] 表中写 名称 = true / false，或启动时用 --enable / --disable 名称
 # 阶段：stable 稳定；experimental 实验（可在 /experimental 中开启）；under development 开发中（不建议开启）；deprecated 已弃用；removed 已移除（无效果）
 
@@ -23,7 +23,7 @@ features.plugin_sharing | 插件分享 | | 启用远程插件分享流程。 | |
 features.recommended_plugins | 推荐插件 | | 在模型可见的上下文中包含推荐的插件（默认关闭）。 | |
 features.tool_suggest | 工具推荐 | | 为 Apps 启用可发现的工具推荐。 | |
 features.skill_mcp_dependency_install | 技能依赖自动安装 | | 允许提示并安装技能缺少的 MCP 依赖。 | |
-features.skill_search | 技能搜索实验 | | 以影子模式运行低成本技能搜索并上报实验指标。 | |
+features.skill_search | 技能搜索实验（已移除） | | 旧的技能影子排序兼容开关，现已移除。 | | | dep=新版不再使用此开关
 features.mentions_v2 | 新版 @ 提及 | | 启用 TUI 默认使用的统一提及弹窗。 | |
 features.fast_mode | 快速模式 | | 在 TUI 和请求层启用 Fast 模式选择。 | |
 features.ultrafast_mode | 超快模式 | | 独立于 Fast 模式启用 Ultra Fast 模式。 | |
@@ -57,13 +57,13 @@ features.incremental_tools_legacy_gcp | GCP 增量工具 | | 在常规 GCP Respo
 features.prediction_preserve_parent_tools | 预测分叉保留工具 | | 在禁用 MCP 的预测分叉中保留继承的工具声明。 | | | ;; tags=internal
 features.suppress_model_change_announcements | 不播报模型切换 | | 切换模型后，不在增量上下文中播报新模型 ID（默认关闭）。 | |
 features.code_mode_host | Code Mode 独立宿主 | | 在独立宿主进程中运行 JavaScript Code Mode。 | | | ;; tags=internal
-features.code_mode_host_grpc | Code Mode gRPC | | 进程宿主的 Code Mode 通过 stdio 上的 gRPC 通信。 | | | ;; tags=internal
+features.code_mode_host_grpc | Code Mode gRPC（旧） | | 已移除的兼容开关。本地 Code Mode 宿主现在始终通过 stdio 上的 gRPC 通信。 | | | tags=internal ;; dep=新版始终使用 gRPC，无需设置
 features.code_mode_host_output_truncation | Code Mode 输出截断 | | 在宿主进程中先截断 Code Mode 输出再发送给核心。 | | | ;; tags=internal
 features.code_mode_interrupt | Code Mode 可中断 | | 回合被中断时终止正在运行的 Code Mode 单元。 | |
 features.multi_agent_v2 | 多代理 V2 | | 启用基于任务路径的多代理路由（默认关闭）。开启后优先于 agents.enabled。 | | | ;; tags=experimental
 features.bedrock_setup_wizard | Bedrock 设置向导 | | 在 TUI 登录引导中提供 Amazon Bedrock 设置。 | |
-features.gcp_setup_wizard | GCP 设置向导 | | 在 TUI 登录引导中提供 Google Cloud Vertex AI 设置（默认关闭）。 | |
-features.gateway_setup_wizard | 网关设置向导 | | 在 TUI 登录引导中提供自定义网关设置（默认关闭）。 | | 使用企业网关或第三方 OpenAI 兼容服务时可开启，登录时引导配置
+features.gcp_setup_wizard | GCP 设置向导 | | 在 TUI 登录引导中提供 Google Cloud Vertex AI 设置，默认开启。 | |
+features.gateway_setup_wizard | 网关设置向导 | | 在 TUI 登录引导中提供自定义网关设置，默认开启。 | | 使用企业网关时可通过登录向导配置
 features.in_app_browser | 桌面端内置浏览器 | | 允许桌面端 App 的内置浏览器窗格。这是只应由 requirements 设置的管控开关，不要写在用户配置中。 | | | ;; tags=desktop,enterprise
 features.browser_annotation_api | 网页标注接口 | | 允许网站在桌面端打开并定制标注工具。只应由 requirements 设置。 | | | ;; tags=desktop,enterprise
 features.in_app_chat | 桌面端内置聊天 | | 允许桌面端的内置聊天窗格。只应由 requirements 设置。 | | | ;; tags=desktop,enterprise
@@ -85,9 +85,9 @@ features.analytics_plan_history | 用量历史预览 | | 实验：在 /analytics
 
 # ---------------- 开发中 ----------------
 features.cli_resume_account_check | 恢复会话校验账号 | | 开发中：限制 CLI 只能恢复由自己创建的本地线程。 | | | ;; tags=experimental
-features.tui_workspace | TUI 工作区 | | 开发中：为 TUI 侧边对话启用工作区行为。 | | | ;; tags=experimental
+features.tui_workspace | TUI 工作区 | | 为 TUI 侧边对话启用工作区行为，已稳定，默认开启。 | |
 features.tui_multi_backend | TUI 多后端 | | 开发中：让 TUI 发现并选择多个对话后端。 | | | ;; tags=experimental
-features.tui_extensions_statusline | MCP 状态栏 | | 开发中：启用实验性的 MCP 状态栏提供者。 | | | ;; tags=experimental
+features.tui_extensions_statusline | MCP 状态栏 | | 启用实验性的 MCP 状态栏提供者。重启 TUI 后通过 /statusline 选择。 | | | tags=experimental
 features.app_server_websocket_compression | app-server 连接压缩 | | 开发中：为 app-server 的 WebSocket 与 UDS 连接启用协商 zstd 压缩。 | | | ;; tags=experimental
 features.multi_env_copy_file | 跨环境复制文件 | | 开发中：在明确选择的执行环境之间复制文件。 | | | ;; tags=experimental
 features.powershell_shell_version | PowerShell 版本信息 | | 开发中：暴露所选 PowerShell 执行宿主的主 / 次版本号。 | | | ;; tags=experimental ;; p=windows
@@ -103,7 +103,7 @@ features.interrupt_on_cancel | 取消即中断推理 | | 开发中：取消回�
 features.code_mode_only | 仅 Code Mode | | 开发中：模型可见的工具只保留 Code Mode 入口（exec、wait）。 | | | ;; tags=experimental
 features.code_mode_only_strict_3p_tools | 仅 Code Mode 严格三方工具 | | 开发中：仅在 Code Mode Only 中把符合条件的 MCP / App / 动态工具保持延迟加载。 | | | ;; tags=experimental
 features.standalone_web_search | 独立网页搜索工具 | | 开发中：暴露基于扩展的独立网页搜索工具。 | | | ;; tags=experimental
-features.hosted_search_policy | 托管搜索策略 | | 开发中：让宿主按回合策略独立授权 MCP 搜索与原生搜索。 | | | ;; tags=experimental
+features.hosted_search_policy | 托管搜索策略（旧） | | 0.174.0 的官方功能列表已移除此开关，保留用于清理旧配置。 | | | type=boolean ;; tags=experimental ;; stage=removed ;; dep=已从官方功能列表移除
 features.runtime_metrics | 运行时指标 | | 开发中：通过手动读取器启用运行时指标快照。 | | | ;; tags=experimental
 features.critical_path_timing | 关键路径计时 | | 开发中：记录内部直接工具依赖路径用于回合归因。 | | | ;; tags=experimental
 features.external_agent_memory_import | 导入外部代理记忆 | | 开发中：允许从外部代理导入项目级记忆。 | | | ;; tags=experimental
@@ -129,13 +129,13 @@ features.psp | PSP 路由 | | 开发中：通过 PSP 转发第一方 ChatGPT 请
 features.enable_mcp_apps | MCP Apps | | 开发中：启用 MCP apps。 | | | ;; tags=experimental
 features.mcp_2026_07_28 | MCP 2026-07-28 协议 | | 开发中：支持 MCP 协议 2026-07-28 版本。 | | | ;; tags=experimental
 features.mcp_tool_list_changed | MCP 工具列表变更 | | 开发中：回合内遵循 MCP 服务器的工具列表变更通知。 | | | ;; tags=experimental
-features.mcp_connection_sharing | 共享 MCP 连接 | | 开发中：在多个对话间发现并共享符合条件的本地 stdio 连接。 | | | ;; tags=experimental
-features.mcp_lazy_stdio_startup | MCP 延迟启动 | | 开发中：工具目录已缓存时，延迟启动可选的 stdio 服务器。 | | | ;; tags=experimental
+features.mcp_connection_sharing | 共享 MCP 连接 | | 在多个对话间发现并共享符合条件的本地 stdio 连接，已稳定，默认开启。 | |
+features.mcp_lazy_stdio_startup | MCP 延迟启动 | | 工具目录已缓存时，延迟启动可选的 stdio 服务器，已稳定，默认开启。 | |
 features.multi_environment_mcp | 多环境 MCP | | 开发中：不同执行器上发现的同名 HTTP 服务器分开处理。 | | | ;; tags=experimental
 features.apps_early_resource_discovery | Apps 提前发现资源 | | 开发中：让宿主的 Apps 目录读取与初始工具清单并行。 | | | ;; tags=experimental
 features.codex_apps_mcp_2026_07_28 | Codex Apps 新协议 | | 开发中：为宿主的 Codex Apps 服务器启用 MCP 2026-07-28 协议。 | | | ;; tags=experimental
 features.use_xaa | 企业刷新令牌授权 | | 开发中：为配置的 MCP 资源启用企业刷新令牌授权。 | | | ;; tags=experimental,enterprise
-features.command_sessions_world_state | 命令会话状态 | | 开发中：通过增量世界状态发布保留的命令会话。 | | | ;; tags=experimental
+features.command_sessions_world_state | 命令会话状态（旧） | | 已移除的兼容开关。世界状态现在始终追踪保留的命令会话。 | | | tags=experimental ;; dep=新版自动追踪，无需设置
 features.incremental_exec_tools | 增量 exec 工具 | | 开发中：在增量工具目录中比较 CodeModeOnly 的 exec 定义差异。 | | | ;; tags=experimental
 features.non_prefixed_mcp_tool_names | MCP 工具无前缀 | | 开发中：模型可见的 MCP 命名空间不再带旧的 mcp__ 前缀。 | | | ;; tags=experimental
 features.simplified_selection_hints | 简化插件选择提示 | | 开发中：对显式选择的插件使用简洁的开发者提示。 | | | ;; tags=experimental
@@ -145,7 +145,7 @@ features.skip_host_skill_discovery | 跳过宿主技能发现 | | 开发中：�
 features.image_generation_animation | 生成动图 | | 开发中：允许图片生成工具请求后端合成的 GIF。 | | | ;; tags=experimental
 features.omit_app_server_notification_media | 通知省略媒体 | | 开发中：app-server 条目通知中省略内联图片与音频。 | | | ;; tags=experimental
 features.image_resize_notice | 图片缩放提示 | | 开发中：告诉模型提示中的图片已被缩放及其尺寸。 | | | ;; tags=experimental
-features.concurrent_reasoning_summaries | 推理摘要分段 | | 开发中：请求按顺序分段交付推理摘要。 | | | ;; tags=experimental
+features.concurrent_reasoning_summaries | 推理摘要分段 | | 请求按顺序分段交付推理摘要，已稳定，默认开启。 | |
 features.output_token_replay | 输出重放 | | 开发中：请求加密的采样输出以便保留 token 重放。 | | | ;; tags=experimental
 features.omit_skill_descriptions | 省略技能描述 | | 开发中：模型可见的可用技能目录中省略描述。 | | | ;; tags=experimental
 features.skill_catalog_deltas | 技能目录增量 | | 开发中：在累计上下文预算内追加技能的新增与修改。 | | | ;; tags=experimental

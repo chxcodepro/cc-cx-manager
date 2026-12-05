@@ -1,4 +1,4 @@
-# Claude Code 环境变量中文叠加层（对应 Claude Code 2.1.327，来源 https://code.claude.com/docs/en/env-vars）
+# Claude Code 环境变量中文叠加层（对应 Claude Code 2.1.337，来源 https://code.claude.com/docs/en/env-vars）
 # 这些变量写入 settings.json 的 env 对象，值一律是字符串；也可以在系统 / Shell 环境中设置
 
 @category auth | 认证与 API | 10 | API Key、Token、接口地址与请求头
@@ -147,16 +147,16 @@ CLAUDE_CODE_DISABLE_BACKGROUND_TASKS | 禁用后台任务 | agents | 设为 1 �
 CLAUDE_CODE_BG_TASKS_REPORT_RUNNING | 后台任务运行状态上报 | agents | 设为 0 后，非交互会话即使仍有后台任务，也在每个回合结束时向宿主报告空闲状态。 | | | ;; type=enum ;; enum=0:回合结束即报告空闲 ;; tags=advanced
 CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF | 后台会话不交接 | agents | 设为 1 后，后台会话的进程被停止、重启或更新时直接终止进行中的工作，而不是交给下一个进程继续。 | | | ;; tags=advanced
 CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP | 内存紧张时不终止后台命令 | agents | 设为 1 后，在 macOS 和 Linux 上系统报告内存严重不足时，不再自动终止后台 Shell 命令。 | | | ;; p=macos,linux
-CLAUDE_CODE_DISABLE_BG_STABLE_PATH | 后台会话不用固定路径 | agents | 仅 macOS 原生安装：设为 1 让后台会话直接从安装的程序运行，而不是 ~/.local/share/claude/ClaudeCode.app；macOS 可能因此再次请求文件夹访问等权限。 | | | ;; p=macos ;; tags=advanced
+CLAUDE_CODE_DISABLE_BG_STABLE_PATH | 后台会话不用固定路径 | agents | 仅 macOS 原生安装：设为 1 让后台会话直接运行已安装的程序，更新后可能重新申请系统权限。须写在用户、托管设置或 MDM 的 env 中，Shell 环境中无效。 | | | p=macos ;; tags=advanced
 CLAUDE_CODE_DISABLE_AGENT_VIEW | 禁用代理视图 | agents | 设为 1 关闭后台代理与代理视图（claude agents、--bg、/background、按需守护进程），等同于 disableAgentView 设置。 | | |
 CLAUDE_CODE_DISABLE_CRON | 禁用定时任务 | agents | 设为 1 禁用会话内的定时任务：/loop 和 CronCreate 不可用，已安排的任务也会停止。 | | |
 CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND | MCP 任务前台等待 | mcp | 设为 1 后交互会话中会等待 MCP 任务的结果（开启自动后台时仍会在两分钟后转入后台）。需要 2.1.304 及以上。 | | | ;; type=boolean ;; et=1
 
 # ---------------- 上下文与压缩 ----------------
-CLAUDE_AUTOCOMPACT_PCT_OVERRIDE | 自动压缩触发百分比 | context | 自动压缩窗口用到百分之多少时触发压缩（1~100）。只能调低（更早压缩），高于默认值的会被忽略。 | | 想更早压缩、保持回复质量时可设 70~80 | type=integer ;; u=% ;; min=1 ;; max=100
-CLAUDE_CODE_AUTO_COMPACT_WINDOW | 自动压缩窗口 | context | 自动压缩窗口大小：上下文达到多少 token 前触发压缩，范围 100000~1000000。2.1.304 起支持 200k 这样的写法。 | | 用 1M 上下文模型但想控制每次请求开销时，可设 200000~400000 | ex="400000"
+CLAUDE_AUTOCOMPACT_PCT_OVERRIDE | 自动压缩触发百分比 | context | 自动压缩窗口用到百分之多少时触发压缩（1~100）；较低值更早压缩，较高值不超过默认阈值。仅对提前压缩的会话生效；非云端的原生 1M 模型设置此项会把默认窗口设为 1M。 | | 需要更早压缩时适当调低 | type=integer ;; u=% ;; min=1 ;; max=100
+CLAUDE_CODE_AUTO_COMPACT_WINDOW | 自动压缩窗口 | context | 指定触发自动压缩的窗口大小，至少 100000 token；2.1.304 起支持 200k 这样的写法。实际生效值还取决于其他窗口设置的优先级。 | | 需要控制长上下文开销时调整 | ex="400000"
 CLAUDE_CODE_DISABLE_1M_CONTEXT | 关闭 1M 上下文 | context | 设为 1 关闭 1M 上下文窗口：从模型选择器移除 [1m] 变体，默认使用 1M 窗口的模型也限制在 200K。 | | 中转服务不支持 1M 上下文、出现报错时开启
-CLAUDE_CODE_DISABLE_AUTO_MEMORY | 禁用自动记忆 | context | 设为 1 禁用自动记忆；设为 0 即使在 --bare 模式或 autoMemoryEnabled 为 false 时也强制开启。 | | | ;; ef=0
+CLAUDE_CODE_DISABLE_AUTO_MEMORY | 禁用自动记忆 | context | 设为 1 时不创建和加载自动记忆；设为 0 时即使 autoMemoryEnabled 为 false 也强制开启。 | | | ef=0
 CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING | 禁用文件检查点 | context | 设为 1 禁用文件检查点，/rewind 将无法恢复代码改动。优先于 fileCheckpointingEnabled 设置。 | | 不建议开启
 
 # ---------------- 功能开关 ----------------
@@ -176,7 +176,7 @@ CLAUDE_CODE_DISABLE_FAST_MODE | 禁用快速模式 | features | 设为 1 禁用�
 CLAUDE_CODE_DISABLE_FEATURE_FLAGS | 禁止拉取功能开关 | privacy | 设为 1 关闭功能开关拉取（需要 2.1.319 及以上），Remote Control 等依赖功能开关的特性将不可用；遥测事件记录不受影响。 | | |
 CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY | 关闭满意度调查 | privacy | 设为 1 关闭「How is Claude doing?」会话质量调查。设置了 DISABLE_TELEMETRY、DO_NOT_TRACK 或 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 时也会关闭。 | true | 减少打扰，不影响任何功能
 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC | 关闭非必要网络流量 | privacy | 设为任意非空值（如 1）关闭非必要流量：自动更新、遥测、错误上报、/feedback、模型起草的反馈、更新日志、PR 状态徽章检查等。 | | 注重隐私时开启；自动更新也会关闭，需手动 claude update | type=boolean ;; et=1
-CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK | 通知不检测是否在场 | notifications | 设为 1 后，即使你正在终端中输入，也会发送 PushNotification 的桌面通知。默认检测到最近有键盘输入时跳过通知。 | | |
+CLAUDE_CODE_DISABLE_NOTIFICATION_PRESENCE_CHECK | 通知不检测是否在场 | notifications | 设为 1 时，终端获得焦点或你正在输入也接收 PushNotification 桌面通知；服务器仍可能因检测到你活跃而抑制手机推送。 | | |
 CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL | 不自动添加官方插件市场 | features | 设为 1 禁止首次启动时自动注册官方插件市场。 | | |
 CLAUDE_CODE_ATTRIBUTION_HEADER | 系统提示署名块 | privacy | 设为 0 从系统提示开头省略署名块（包含客户端版本和提示指纹）。直连 Anthropic API 时不影响缓存；部分第三方网关因该块变化导致缓存失效时可设为 0。 | | 使用第三方中转且发现缓存命中率低时设为 0 | type=enum ;; enum=0:不发送署名块
 
@@ -191,7 +191,7 @@ CLAUDE_CODE_DISABLE_MOUSE | 禁用鼠标 | ui | 设为 1 在全屏渲染下关�
 CLAUDE_CODE_DISABLE_MOUSE_CLICKS | 禁用鼠标点击 | ui | 设为 1 在全屏渲染下关闭点击、拖拽和悬停处理，保留滚轮滚动。 | | |
 
 # ---------------- 远程与云端 ----------------
-CLAUDE_CLIENT_PRESENCE_FILE | 在场标记文件 | remote | 外部工具（如锁屏监听程序）在解锁时创建、锁屏时删除的文件路径。文件存在时跳过 Remote Control 的手机推送，避免人在电脑前还收到通知。 | | | ;; tags=advanced
+CLAUDE_CLIENT_PRESENCE_FILE | 在场标记文件 | remote | 外部工具在解锁时创建、锁屏时删除的文件路径。文件存在时，不发送 Remote Control 权限询问和问题的手机推送；server 模式例外。 | | | tags=advanced
 CLAUDE_CODE_BRIDGE_SESSION_ID | 远程会话 ID（自动） | remote | 会话有活动的 Remote Control 连接时，Claude Code 自动在 Bash 与 hook 子进程中设置为会话 ID（session_ 开头），无需手动设置。 | | 由 Claude Code 自动设置 | tags=internal
 
 # ---------------- 自动设置的标识 ----------------

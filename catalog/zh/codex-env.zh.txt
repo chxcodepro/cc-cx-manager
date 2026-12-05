@@ -1,4 +1,4 @@
-# Codex ~/.codex/.env 中文叠加层（对应 Codex CLI 0.170.0，来源 learn.chatgpt.com/docs/config-file/environment-variables 与 codex-rs/arg0/src/lib.rs）
+# Codex ~/.codex/.env 中文叠加层（对应 Codex CLI 0.174.0，来源 learn.chatgpt.com/docs/config-file/environment-variables 与 codex-rs/arg0/src/lib.rs）
 # .env 的加载规则（已核对源码）：
 #   - 只读取 CODEX_HOME/.env（默认 ~/.codex/.env），项目目录里的 .env 不会被读取
 #   - 以 CODEX_ 开头的变量（不区分大小写）一律忽略，必须在系统环境变量中设置

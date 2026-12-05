@@ -64,3 +64,14 @@ export function parseClaudeEnvDoc(md) {
   }
   return items;
 }
+
+export function parseCodexEnvDoc(md) {
+  const items = new Map();
+  for (const line of md.split(/\r?\n/)) {
+    const m = /^\|\s*`([A-Z][A-Z0-9_]+)`\s*\|(.*)\|\s*$/.exec(line);
+    if (!m || items.has(m[1])) continue;
+    const cols = m[2].split(/(?<!\\)\|/);
+    items.set(m[1], { key: m[1], type: 'string', en: stripMd(cols.at(-1)) });
+  }
+  return [...items.values()];
+}

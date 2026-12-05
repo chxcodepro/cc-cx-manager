@@ -1,4 +1,4 @@
-# Codex config.toml 的 [tui] 部分中文叠加层（对应 Codex CLI 0.170.0）
+# Codex config.toml 的 [tui] 部分中文叠加层（对应 Codex CLI 0.174.0）
 
 @category tui | 终端界面（TUI） | 95 | 终端界面外观、通知、渲染、状态栏
 @category keymap | 快捷键（TUI keymap） | 250 | 按上下文重新绑定终端界面的快捷键
@@ -23,7 +23,7 @@ tui.effects.welcome | 欢迎动画 | tui | 欢迎画面的动画。 | | | ;; def
 tui.alternate_screen | 备用屏幕 | tui | 是否使用终端的备用屏幕缓冲区：auto（默认）、always 总是使用、never 从不使用（对话保留在终端原生滚动区，便于用终端自带的搜索与复制）。 | | 想用终端自带的滚动和搜索时设为 never | enum=auto:自动,always:总是,never:从不 ;; def="auto"
 tui.fullscreen_transcript | 全屏对话记录 | tui | 由 Codex 接管全屏对话记录的滚动、选择和搜索（默认 true）；受备用屏幕设置限制。 | | | ;; def=true
 tui.raw_output_mode | 原始输出模式 | tui | 以便于复制的原始滚动输出模式启动（默认 false）。 | | | ;; def=false
-tui.collapse_turn_details | 折叠回合详情 | tui | 在全屏记录中汇总工具调用并折叠已完成的回合（默认 false）。 | | 对话很长时开启更清爽 | def=false
+tui.collapse_turn_details | 折叠回合详情 | tui | 在全屏记录中汇总工具调用并折叠已完成的回合（默认 true）。 | | 对话很长时保持默认即可 | def=true
 tui.auto_recap | 自动回顾 | tui | 终端失去焦点时自动生成对话回顾（默认 true）；关闭后仍可用 /recap 手动生成。 | | | ;; def=true
 tui.show_tooltips | 启动提示 | tui | 在欢迎界面显示使用提示（默认 true）。 | | | ;; def=true
 tui.show_server_version_notice | 服务版本提示 | tui | 显示连接的 app-server 版本差异提示（默认 true），不影响兼容性错误。 | | | ;; def=true

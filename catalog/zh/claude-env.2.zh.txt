@@ -3,7 +3,7 @@
 CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL | 子代理缓存时长 | model | 主对话之外（子代理、工作流、后台任务）请求的提示缓存时长，只接受 5m 或 1h，优先于 subagentPromptCacheTtl 设置。 | | | ;; type=enum ;; enum=5m:5 分钟,1h:1 小时
 CLAUDE_CODE_SUBPROCESS_ENV_SCRUB | 子进程清除凭据 | sandbox | 设为 1 从 Claude Code 启动的子进程（Bash 命令、hooks、stdio MCP 服务器）环境中去除凭据，按变量名或值识别。 | | 防止命令或第三方脚本读到 API Key 等密钥 | tags=security
 CLAUDE_CODE_SYNC_PLUGIN_INSTALL | 同步安装插件 | features | 在非交互模式（-p）中设为 1，首个请求前等待插件安装完成；否则插件在后台安装，第一回合可能还不可用。 | | | ;; type=boolean ;; et=1 ;; tags=sdk
-CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS | 同步安装插件超时 | features | 同步安装插件的超时（毫秒），超时后不带插件继续并记录错误。不设置则一直等待安装完成。 | | | ;; u=ms ;; tags=sdk
+CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS | 同步安装插件超时 | features | 同步安装插件时，包含添加市场的阶段最多等待多少毫秒。超时后继续从已添加的市场加载插件；不设置则等待此阶段完成。 | | | u=ms ;; tags=sdk
 CLAUDE_CODE_SYNC_SKILLS | 下载 claude.ai 技能 | features | 设为 1 下载你的 claude.ai 账号启用的技能；-p 模式下首个请求还会等待技能列表（最多 CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS）。 | | |
 CLAUDE_CODE_SYNC_SKILLS_INSTALL_TIMEOUT_MS | 技能重新同步超时 | features | Agent SDK 应用重新加载技能时，会话中技能重新同步的超时（毫秒，默认 30000）。 | | | ;; u=ms ;; def="30000" ;; tags=sdk
 CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS | 首次等待技能超时 | features | 设置 CLAUDE_CODE_SYNC_SKILLS 时，首个请求等待初始技能列表的超时（毫秒，默认 5000）。 | | | ;; u=ms ;; def="5000"
@@ -14,7 +14,7 @@ CLAUDE_CODE_TMUX_TRUECOLOR | tmux 真彩色 | ui | 设为任意非空值（如 1
 CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE | 内存上限排除项 | tools | 仅 Linux / WSL：不受工具内存上限约束的进程类型（逗号分隔，如 mcp、lsp）。none 表示全部受限，all-new 只限制 Bash、PowerShell 等。 | | | ;; p=linux ;; tags=advanced
 CLAUDE_CODE_TOOL_MEMORY_LIMIT | 工具命令内存上限 | tools | 仅 Linux / WSL：限制 Bash、PowerShell（2.1.246 起还有 Monitor）工具命令可用的内存，例如 4G。 | | 防止失控的构建或测试吃光内存 | p=linux ;; ex="4G"
 CLAUDE_CODE_TRANSCRIPT_LOCAL_GC | 限制长会话记录大小 | agents | 设为 1 限制长时间 -p 或 Agent SDK 会话的记录文件大小：每次压缩后若文件超过 5MB，删除压缩前的历史。 | | | ;; tags=sdk
-CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS | 远程对话框截止时间 | remote | 转发给远程客户端（Remote Control、SDK 宿主）的对话框，以及跨会话消息审批框的取消截止时间（毫秒）。 | | | ;; u=ms
+CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS | 对话框截止时间 | remote | dialogExpiry 涵盖的对话框等待上限，单位毫秒，覆盖该设置。0 或负数关闭截止时间；项目和本地设置中无效。 | | | u=ms
 CLAUDE_CODE_USE_ANTHROPIC_AWS | 使用 Claude Platform on AWS | provider | 设为 1 使用 Claude Platform on AWS（Anthropic 运营、AWS 认证与计费）。 | | | ;; type=boolean ;; et=1
 CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD | 使用 Google Cloud 托管版 | provider | 设为 1 使用「Google Cloud 上的 Claude 模型（Anthropic 托管）」。 | | | ;; type=boolean ;; et=1
 CLAUDE_CODE_USE_BEDROCK | 使用 Amazon Bedrock | provider | 设为 1 通过 Amazon Bedrock 调用 Claude，需要配置 AWS 凭据与区域（AWS_REGION）。 | | | ;; type=boolean ;; et=1 ;; doc=https://code.claude.com/docs/en/amazon-bedrock
@@ -24,7 +24,7 @@ CLAUDE_CODE_USE_VERTEX | 使用 Google Vertex | provider | 设为 1 通过 Googl
 CLAUDE_CODE_USE_POWERSHELL_TOOL | PowerShell 工具 | tools | 控制 PowerShell 工具：Windows 未安装 Git Bash 时自动开启（设为 0 关闭）；已安装 Git Bash 时 claude.ai 和 Console 账号默认开启。 | | | ;; p=windows ;; ef=0
 CLAUDE_CODE_WARN_DISK_FREE_GIB | 磁盘空间告警 | tools | 设为整数 GiB（如 10），工作目录所在磁盘剩余空间低于该值时提醒 Claude。 | | | ;; type=integer ;; u=GiB ;; ex="10"
 CLAUDE_CODE_WARN_MEMORY_FREE_GIB | 内存告警 | tools | 仅 Linux / WSL：设为整数 GiB（如 4），可用内存低于该值时提醒 Claude。 | | | ;; type=integer ;; u=GiB ;; p=linux ;; ex="4"
-CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS | WebFetch 缓存时长 | tools | WebFetch 对每个 URL 响应的缓存时间（毫秒，默认 900000 即 15 分钟）。 | | | ;; u=ms ;; def="900000"
+CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS | WebFetch 缓存时长 | tools | 网页缓存时长，默认 900000 毫秒（15 分钟）。只接受纯数字正整数，0、小数及其他写法均保留默认值；每次启动读取一次。 | | | u=ms ;; def="900000"
 CLAUDE_CODE_WEBFETCH_DEADLINE_MS | WebFetch 下载截止时间 | tools | WebFetch 等待页面下载完成（含重定向）的最长时间（毫秒，默认 300000 即 5 分钟）。 | | | ;; u=ms ;; def="300000"
 CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR | 搜索额度恢复速度 | tools | 会话 WebSearch 次数上限的恢复速度（次/小时）。交互会话默认 100，非交互会话默认 0（不恢复）。 | | | ;; type=integer ;; def="100"
 CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE | 后台子代理检查间隔 | agents | CLAUDE_AUTO_BACKGROUND_TASKS 为 1 时，每次提醒 Claude 检查仍在运行的后台子代理前等待的秒数，可写多个逗号分隔的值。 | | | ;; type=string ;; u=秒 ;; ex="60,300,900"
@@ -48,7 +48,7 @@ DISABLE_AUTOUPDATER | 禁用自动更新 | updates | 设为 1 关闭后台自动
 DISABLE_UPDATES | 禁止所有更新 | updates | 设为 1 阻止所有更新，包括手动 claude update 和 claude install。比 DISABLE_AUTOUPDATER 更严格，适合自行分发版本的团队。 | | | ;; tags=enterprise
 FORCE_AUTOUPDATE_PLUGINS | 强制插件自动更新 | updates | 设为 1 即使通过 DISABLE_AUTOUPDATER 禁用了主程序自动更新，插件仍然自动更新。 | | |
 DISABLE_AUTO_COMPACT | 禁用自动压缩 | context | 设为 1 关闭接近上下文上限时的自动压缩和空闲压缩，手动 /compact 仍可用。 | | 不建议开启：上下文满了会直接报错
-DISABLE_COMPACT | 禁用全部压缩 | context | 设为 1 关闭所有压缩，包括自动压缩和手动 /compact。 | | 不建议开启
+DISABLE_COMPACT | 禁用全部压缩 | context | 设为 1 关闭全部压缩，包括 /compact 和回退菜单中的摘要选项。 | | 不建议开启
 DISABLE_COST_WARNINGS | 关闭费用提醒 | ui | 设为 1 关闭费用提醒消息。 | | |
 DISABLE_DOCTOR_COMMAND | 隐藏 /doctor | enterprise | 设为 1 隐藏 /doctor 环境检查技能及其别名 /checkup（不影响终端的 claude doctor 命令）。 | | | ;; tags=enterprise
 DISABLE_ERROR_REPORTING | 关闭错误上报 | privacy | 设为任意非空值（如 1）关闭错误上报。注意：设为 0 或 false 仍然是关闭，要恢复上报需删除此变量。 | true | 减少发往官方服务器的非必要请求；使用中转或网络受限时这些请求常常超时 | type=boolean ;; et=1
@@ -99,7 +99,7 @@ MCP_TOOL_TIMEOUT | MCP 工具执行超时 | mcp | MCP 工具执行的超时（�
 OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT | OTel 属性长度上限 | telemetry | OpenTelemetry SDK 标准的属性值长度上限，Claude Code 取它与 CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH 中较小者截断内容属性。 | | | ;; type=integer
 OTEL_LOG_ASSISTANT_RESPONSES | 记录模型回复 | telemetry | 设为 1 在 assistant_response 日志事件中包含模型回复文本；不设置时跟随 OTEL_LOG_USER_PROMPTS；设为 0 始终隐去。 | | | ;; ef=0 ;; tags=security
 OTEL_LOG_MANAGED_SETTINGS | 记录托管设置 | telemetry | 设为 1 在 managed_settings_resolved 日志事件中加入脱敏后的托管设置及其 SHA-256 摘要。 | | | ;; tags=enterprise
-OTEL_LOG_RAW_API_BODIES | 记录原始 API 请求体 | telemetry | 以日志事件输出 Messages API 的请求与响应 JSON：1 为内联（按内容上限截断），file:<目录> 把完整内容写入目录。 | | 包含完整对话内容，注意数据安全 | tags=security,advanced ;; ex="file:/tmp/claude-api-bodies"
+OTEL_LOG_RAW_API_BODIES | 记录原始 API 请求体 | telemetry | 输出 Messages API 请求与响应 JSON：1 在日志中内联并按上限截断；file:<目录> 保存完整内容并输出 body_ref 路径。项目和本地设置中无效。 | | 可能包含完整对话，仅调试时使用 | tags=security,advanced ;; ex="file:/tmp/claude-api-bodies"
 OTEL_LOG_TOOL_CONTENT | 记录工具内容 | telemetry | 设为 1 在 tool.output span 事件中包含工具内容（需要开启追踪）。默认关闭以保护敏感数据。 | | | ;; tags=security
 OTEL_LOG_TOOL_DETAILS | 记录工具详情 | telemetry | 设为 1 包含工具输入参数、MCP 服务器名、工作流名、工具失败的原始错误等详细信息。 | | | ;; tags=security
 OTEL_LOG_USER_PROMPTS | 记录用户提示 | telemetry | 设为 1 在 OpenTelemetry 追踪和日志中包含用户提示文本（默认隐去）。只在 Shell、用户设置或托管设置中生效。 | | | ;; tags=security

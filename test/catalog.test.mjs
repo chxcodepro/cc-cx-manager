@@ -9,7 +9,7 @@ import path from 'node:path';
 const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ccm-catalog-'));
 process.env.CC_CX_MANAGER_HOME = tmpHome;
 after(() => fs.rmSync(tmpHome, { recursive: true, force: true }));
-const { CATALOGS, getCatalog } = await import('../server/lib/catalog.mjs');
+const { CATALOGS, getCatalog, loadBase, writeCache, clearCache } = await import('../server/lib/catalog.mjs');
 const { parseOverlay, parseBrief } = await import('../server/lib/overlay.mjs');
 
 for (const name of Object.keys(CATALOGS)) {
@@ -64,4 +64,15 @@ test('叠加层：能发现扩展列错位', () => {
   assert.match(missingPipe.errors.join(), /漏写了竖线/);
   const shifted = parseOverlay('k | 标题 | c | 说明 | | | 理由 ;; tags=x', 't');
   assert.match(shifted.errors.join(), /未知扩展项/);
+});
+
+test('相同版本同步的较新文档缓存生效，较老版本不覆盖内置定义', () => {
+  const base = loadBase('claude-env');
+  try {
+    const meta = { ...base.meta, generatedAt: '2099-01-01T00:00:00Z' };
+    writeCache('claude-env', { meta, items: [{ key: 'NEW_FROM_DOCS', type: 'string' }] });
+    assert.equal(loadBase('claude-env').from, 'cache');
+    writeCache('claude-env', { meta: { ...meta, version: '0.0.1' }, items: [] });
+    assert.equal(loadBase('claude-env').from, 'bundled');
+  } finally { clearCache(); }
 });

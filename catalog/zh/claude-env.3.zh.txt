@@ -1,0 +1,15 @@
+# 2026-12-04 官方环境变量文档新增项目
+CLAUDE_CODE_ATTRIBUTION_PROJECT | 用量归属项目 | enterprise | 用 claude.ai Project 的 UUID 或 ID 指定用量归属，优先于 attributionProject 和组织默认值。只在启动环境中设置，普通设置的 env 中无效。 | | | tags=enterprise
+CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME | 跳过恢复时延后调用 | hooks | 设为 1 时，-p 恢复或继续会话不执行之前被延后的工具调用；模型之后仍可能重试。只在启动环境中生效，settings 的 env 中无效。 | | | since=2.1.328
+CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR | 禁止补全代理协议 | network | 设为 1 时，HTTPS_PROXY 或 https_proxy 仅填 host:port 会导致启动失败，即使无终端也如此。项目和本地设置中无效。 | | | since=2.1.327
+CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE | 禁用思考兼容重试 | network | 设为 1 时关闭第三方连接遇到未知 400 或 422 后的两次兼容重试；默认先原样重试，再移除历史 thinking 块重试。直连 Claude API 不使用此探测。 | | | since=2.1.334
+CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION | 禁用响应压缩 | network | 设为 1 时请求未压缩的模型响应，适用于截断压缩数据的代理。不建议用于自托管 runner 或 Remote Control；项目和本地设置中无效。 | | | since=2.1.331
+CLAUDE_CODE_DISABLE_SHELL_HEAD_START | 禁用 Shell 预启动 | tools | 设为 1 时，不在模型编写首条 Bash 命令期间提前运行 Shell 启动文件；默认预启动可能发生在该命令的权限询问之前。 | | | since=2.1.327
+CLAUDE_CODE_DISABLE_SHIP | 禁用发布工作流命令 | agents | 设为 1 时关闭 /ship 和 /steward。 | | | since=2.1.331
+CLAUDE_CODE_FULL_SIGN_IN_LINK | 显示完整登录链接 | auth | 设为 1 时输出完整登录地址，用于短链接报错或脚本需读取登录参数的情况。写在启动环境或用户设置中。 | | | since=2.1.330
+CLAUDE_CODE_LOOP_KEEPALIVE | 循环额外保持一次 | agents | 设为 1 时，交互式自定节奏 /loop 从第二轮起若未安排后续执行，会再额外运行一轮。 | |
+CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT | 严查内联脚本删除 | sandbox | 设为 1 时，把更多无法检查的 -c 脚本标记为需确认，包括未出现 rm 或 rmdir 的脚本。仅启动环境生效；CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT=1 时无效。 | | | tags=security ;; since=2.1.299
+CLAUDE_CODE_SUBAGENT_EFFORT | 子代理默认推理强度 | agents | 子代理及工作流代理的默认推理强度：low、medium、high、xhigh 或 max；不适用于 fork、fork 技能及队友。 | | | type=enum ;; enum=low:低,medium:中,high:高,xhigh:很高,max:最高 ;; since=2.1.315
+CLAUDE_CODE_SUBAGENT_HISTORY | 显示已结束子代理 | agents | 设为 0 时隐藏 /tasks 中 Earlier in this session 的已结束子代理列表。 | | | type=enum ;; enum=0:隐藏,1:显示
+CLAUDE_CODE_WEBFETCH_SILENCE_MS | 网页抓取静默超时 | network | WebFetch 连续无数据多久后失败，单位毫秒。0 关闭此限制；设为 0 或超过 60000 时，仍可能受 60 秒无数据超时约束。 | | | since=2.1.333 ;; min=0
+OTEL_RESOURCE_INCLUDE_HOST | 监控记录主机身份 | telemetry | 设为 1 时，OpenTelemetry 资源属性加入 host.name 和 host.id，默认不发送。仅启动环境、用户及托管设置生效，项目和本地设置中无效。 | | | tags=privacy ;; since=2.1.326

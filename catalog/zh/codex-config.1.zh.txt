@@ -1,0 +1,18 @@
+# Codex 0.174.0 新增配置
+code_mode | Code Mode 会话 | tools | Code Mode 会话设置。
+code_mode.heartbeat_interval_s | Code Mode 心跳间隔 | tools | gRPC 流空闲时发送心跳的间隔，单位秒；0 为默认值，表示禁用。 | | | u=秒 ;; def=0
+marketplaces.*.auto_update | 插件市场自动更新 | plugins | 列出插件时检查此市场已安装 Git 插件的更新，默认 false。 | | | def=false
+mcp_servers.*.http_headers_helper_env_vars | 请求头辅助程序变量 | mcp | 额外传给请求头辅助程序的本机环境变量名。非空列表要求在同一用户或管理员配置条目中设置 URL 和辅助程序绝对路径；空列表清除继承授权。撤销对新会话及成功重载 MCP 配置的已有线程生效。 | | | tags=security,advanced ;; ex=["MY_MCP_TOKEN"]
+responses | 模型响应处理 | model | 控制模型响应的处理方式。
+responses.process_mode | 响应处理时机 | model | streaming 默认边接收边处理，工具可在完整响应结束前启动；after_complete_response 等待响应结束、同步后置钩子完成且预算扣费记账后，按顺序处理缓冲的项目。 | | | enum=streaming:流式处理,after_complete_response:完整响应后处理 ;; def="streaming"
+rollout_trace | 本地轨迹录制限制 | history | 录制本地 rollout 轨迹时的容量限制。
+rollout_trace.max_bytes | 轨迹总容量上限 | history | 清单、事件日志和压缩载荷分片的总字节数上限，默认 256 MiB。 | | | u=字节 ;; def=268435456
+rollout_trace.max_payload_bytes | 单次载荷容量上限 | history | 每个新响应体或独立值保留的未压缩字节数上限，默认 64 MiB。 | | | u=字节 ;; def=67108864
+tui.default_cloud_environments | 默认云环境记录 | tui | 按项目和本地用户身份保存首选 Cloud 环境 ID。只读取用户配置，通常由界面维护。 | | | tags=advanced ;; ex={}
+tui.status_line_provider | 状态栏来源 | tui | default 使用内置状态栏，并覆盖较低层的 MCP 提供方；也可用 server 与 tool 指定 MCP 状态栏工具，需开启 features.tui_extensions_statusline 并重启 TUI。 | | | ex={"server":"my-status","tool":"statusline"}
+tui.keymap.agents.next_group | 任务列表下一组 | keymap | 选择任务列表下一组的第一个任务。 | | | ex=["ctrl+j"]
+tui.keymap.agents.previous_group | 任务列表上一组 | keymap | 选择任务列表上一组的第一个任务。 | | | ex=["ctrl+k"]
+tui.keymap.composer.redo | 输入框重做 | keymap | 重做之前撤销的输入框编辑。 | | | ex=["ctrl+y"]
+tui.keymap.composer.undo | 输入框撤销 | keymap | 撤销最近一次输入框草稿编辑。 | | | ex=["ctrl+z"]
+tui.keymap.global.choose_cloud_environment | 选择云环境 | keymap | 为新的 Cloud 对话选择已保存的环境。 | | | ex=["ctrl+alt+e"]
+tui.keymap.pager.mark_markdown | 标记 Markdown 结构 | keymap | 在对话记录选择模式下标记光标所在的 Markdown 结构。 | | | ex=["m"]

@@ -1,0 +1,37 @@
+code_mode.heartbeat_interval_s | 设置 Code Mode 空闲心跳间隔
+marketplaces.*.auto_update | 列出插件时检查 Git 插件更新
+mcp_servers.*.http_headers_helper_env_vars | 允许请求头辅助程序读取指定环境变量
+responses.process_mode | 选择流式处理或等完整响应结束后处理
+rollout_trace.max_bytes | 限制本地轨迹录制的总容量
+rollout_trace.max_payload_bytes | 限制单次载荷保留的未压缩容量
+tui.default_cloud_environments | 记住每个项目首选的 Cloud 环境
+tui.status_line_provider | 在内置状态栏和 MCP 状态栏之间选择
+tui.keymap.agents.next_group | 在任务列表跳到下一组
+tui.keymap.agents.previous_group | 在任务列表跳到上一组
+tui.keymap.composer.redo | 重做输入框编辑
+tui.keymap.composer.undo | 撤销输入框编辑
+tui.keymap.global.choose_cloud_environment | 为新 Cloud 对话选择环境
+tui.keymap.pager.mark_markdown | 选择光标所在的 Markdown 结构
+features.statsig_gates | 获取当前运行环境的功能决策
+features.per_environment_context | 分别说明各环境的文件权限
+features.compact_filesystem_context | 减少权限上下文中的重复内容
+features.connector_tool_result_passthrough | 在调用元数据中附带连接器结果
+features.code_mode_mcp_result_dedup | 减少重复的 MCP 文本结果
+features.restored_history_prewarm | 恢复线程时提前预热历史
+features.code_mode_all_tools_schema | 向模型暴露每个工具的完整类型签名
+features.web_search_indexed_default | 允许时优先使用索引搜索
+features.realtime_frames_local | 将本地线程纳入实时帧历史
+features.catalog_apps_instructions | 使用模型目录中的 Apps 使用说明
+features.mcp_shared_repl_cwd | 固定共享 REPL 的启动目录
+features.daemon_updates | 管理员控制守护进程更新
+features.defer_image_generation | 需要时才加载图片生成工具定义
+features.file_backed_tool_audio | 持久化前准备工具音频文件
+features.safe_image_decoder | 用安全解码器规范化提示图片
+features.guardian_native_action_framing | 已移除，原生操作审查自动携带上下文
+features.guardian_nested_approval_context | 审查嵌套调用时带上外层调用信息
+features.guardianv3.shadow_enabled | 在现有审查器旁观察 Guardian V3
+features.utc_environment_date | 模型上下文统一使用 UTC 日期
+mcp_servers.*.http_headers_helper | 运行本地程序生成 MCP 请求头
+features.hosted_search_policy | 已移除，供清理旧配置使用
+realtime.voice | 已从新版 schema 移除的音色设置
+features.tui_extensions_statusline | 开启 MCP 状态栏后重启并用 /statusline 选择

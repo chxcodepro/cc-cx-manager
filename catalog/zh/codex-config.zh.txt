@@ -1,4 +1,4 @@
-# Codex config.toml 中文叠加层（对应 Codex CLI 0.170.0，来源 openai/codex 官方 config.schema.json 与 Configuration Reference）
+# Codex config.toml 中文叠加层（对应 Codex CLI 0.174.0，来源 openai/codex 官方 config.schema.json 与 Configuration Reference）
 # 适用文件：~/.codex/config.toml（Windows 为 %USERPROFILE%\.codex\config.toml，可用 CODEX_HOME 改变位置）、<项目>/.codex/config.toml
 
 @category model | 模型与推理 | 10 | 模型、推理强度、推理摘要、服务等级
@@ -78,7 +78,7 @@ model_providers.*.name | 显示名称 | provider | 提供商的友好显示名�
 model_providers.*.base_url | 接口地址 | provider | 提供商 OpenAI 兼容 API 的基础地址（通常以 /v1 结尾）。 | | | ;; ph=<YOUR_BASE_URL>
 model_providers.*.env_key | API Key 环境变量 | provider | 保存该提供商 API Key 的环境变量名。Codex 启动时从环境（含 ~/.codex/.env）读取。 | | 推荐用它配合 .env 保存密钥，而不是把密钥直接写进 config.toml | ex="MY_API_KEY"
 model_providers.*.env_key_instructions | 获取 Key 的说明 | provider | 帮助用户获取并设置该环境变量的说明文字。 | | |
-model_providers.*.wire_api | 接口协议 | provider | 提供商使用的协议。0.170.0 起只支持 responses（Responses API），也是默认值；旧的 chat 已不再支持。 | | | ;; enum=responses:Responses API
+model_providers.*.wire_api | 接口协议 | provider | 提供商使用的协议。0.174.0 起只支持 responses（Responses API），也是默认值；旧的 chat 已不再支持。 | | | ;; enum=responses:Responses API
 model_providers.*.requires_openai_auth | 需要 OpenAI 登录 | provider | 该提供商是否需要 OpenAI API Key 或 ChatGPT 登录令牌。为 true 时首次运行会显示登录界面。 | | | ;; def=false
 model_providers.*.experimental_bearer_token | Bearer 令牌（不推荐） | provider | 直接写在配置里的 Authorization: Bearer 令牌。出于安全考虑不推荐，优先使用 env_key。 | | | ;; s ;; tags=security ;; ph=<YOUR_API_KEY>
 model_providers.*.http_headers | 附加请求头 | provider | 发往该提供商的额外 HTTP 请求头（名称 → 值）。 | | | ;; ex={"X-Team":"platform"}
@@ -188,7 +188,7 @@ mcp_servers.*.url | 服务器地址 | mcp | 远程 MCP 服务器（Streamable HT
 mcp_servers.*.bearer_token_env_var | 令牌环境变量 | mcp | 远程服务器的 Bearer 令牌所在的环境变量名。 | | | ;; ex="MY_MCP_TOKEN"
 mcp_servers.*.http_headers | 请求头 | mcp | 发往远程服务器的固定请求头。 | | | ;; ex={"X-Client":"codex"}
 mcp_servers.*.env_http_headers | 环境变量请求头 | mcp | 值取自环境变量的请求头（名称 → 环境变量名）。 | | | ;; ex={"Authorization":"MY_MCP_AUTH"}
-mcp_servers.*.http_headers_helper | 请求头生成命令 | mcp | 输出请求头 JSON 的命令，用于动态令牌。 | | | ;; tags=advanced
+mcp_servers.*.http_headers_helper | 请求头生成命令 | mcp | 输出请求头 JSON 的本地 Shell 命令，用于动态令牌。设置 http_headers_helper_env_vars（即使为空列表）后，须填写未加引号的可执行文件绝对路径，Windows 上须以 .exe 结尾。 | | | tags=advanced
 mcp_servers.*.auth | 认证方式 | mcp | HTTP MCP 服务器的认证流程：oauth、chatgpt 或 ema_auth（企业托管认证）。 | | | ;; enum=oauth:OAuth,chatgpt:ChatGPT 账号,ema_auth:企业托管认证
 mcp_servers.*.oauth | OAuth 客户端设置 | mcp | MCP OAuth 登录或企业令牌交换的客户端设置。
 mcp_servers.*.oauth.client_id | 客户端 ID | mcp | 授权与令牌交换时使用的 OAuth 客户端 ID。 | | |
@@ -229,7 +229,7 @@ mcp_enterprise_managed_auth.idp.token_endpoint_auth_method | 认证方式 | mcp 
 # ---------------- 工具 ----------------
 web_search | 网页搜索模式 | tools | 网页搜索工具模式：disabled 关闭；cached 使用 OpenAI 缓存的索引（更安全，结果可能不是最新）；indexed 使用索引搜索；live 实时联网搜索（最新，但会接触更多不可信内容）。 | | 需要最新信息（新版本文档等）时用 live，否则 cached 更稳妥 | enum=disabled:关闭,cached:缓存索引,indexed:索引搜索,live:实时搜索
 tools | 工具设置 | tools | 嵌套的工具设置。
-tools.client_search_provider | 搜索提供方偏好 | tools | 模型没有指定时客户端使用的搜索提供方：standalone 或 search_mcp。 | | | ;; enum=standalone:独立搜索,search_mcp:搜索 MCP
+tools.client_search_provider | 旧搜索提供方偏好 | tools | 0.174.0 的官方 schema 已移除此字段，保留用于查看和清理旧配置。 | | | type=enum ;; enum=standalone:独立搜索,search_mcp:搜索 MCP ;; stage=removed ;; dep=已从 0.174.0 schema 移除，无需继续设置
 tools.web_search | 网页搜索参数 | tools | 网页搜索工具的细节参数。
 tools.web_search.context_size | 搜索上下文大小 | tools | 搜索结果提供给模型的上下文量：low、medium、high。 | | | ;; enum=low:少,medium:中,high:多
 tools.web_search.allowed_domains | 限定搜索域名 | tools | 只在这些域名内搜索。 | | | ;; ex=["docs.python.org","developer.mozilla.org"]
@@ -318,7 +318,7 @@ orchestrator.skills | 编排器技能（旧） | plugins | 为兼容保留的无
 orchestrator.skills.enabled | 启用（旧） | plugins | 无效设置，请用 cloud.skills.enabled。 | | | ;; dep=请改用 cloud.skills.enabled ;; by=cloud.skills.enabled
 
 # ---------------- Hooks ----------------
-hooks | Hooks 钩子 | hooks | 生命周期钩子：在 TOML 中内联配置，或写在 hooks.json 中（需要 features.hooks 开启，0.170.0 默认开启）。每个事件是「匹配器 + 命令」列表，结构与 Claude Code hooks 类似。 | | hooks 会以你的身份执行命令，只添加信任的脚本 | tags=security
+hooks | Hooks 钩子 | hooks | 生命周期钩子：在 TOML 中内联配置，或写在 hooks.json 中（需要 features.hooks 开启，0.174.0 默认开启）。每个事件是「匹配器 + 命令」列表，结构与 Claude Code hooks 类似。 | | hooks 会以你的身份执行命令，只添加信任的脚本 | tags=security
 hooks.SessionStart | 会话开始 | hooks | 会话开始时运行。 | | | ;; ex=[{"hooks":[{"type":"command","command":"echo session started"}]}]
 hooks.SessionEnd | 会话结束 | hooks | 会话结束时运行。 | | | ;; ex=[{"hooks":[{"type":"command","command":"echo bye"}]}]
 hooks.UserPromptSubmit | 提交提示 | hooks | 用户提交提示后、模型处理前运行，可用于检查或补充提示。 | | | ;; ex=[{"hooks":[{"type":"command","command":"python3 ~/.codex/hooks/check_prompt.py"}]}]
@@ -415,7 +415,7 @@ realtime | 实时会话 | realtime | 实验性的实时语音会话选择：vers
 realtime.version | 版本 | realtime | 实时会话协议版本。 | | | ;; enum=v1:v1,v2:v2,v3:v3 ;; tags=experimental
 realtime.type | 类型 | realtime | conversational 语音对话；transcription 语音转写。 | | | ;; enum=conversational:对话,transcription:转写 ;; tags=experimental
 realtime.transport | 传输方式 | realtime | webrtc 或 websocket。 | | | ;; enum=webrtc:WebRTC,websocket:WebSocket ;; tags=experimental
-realtime.voice | 语音音色 | realtime | 实时语音使用的音色。 | | | ;; tags=experimental
+realtime.voice | 旧实时语音音色 | realtime | 0.174.0 的官方 schema 已移除此字段，保留用于查看和清理旧配置。 | | | tags=experimental ;; stage=removed ;; dep=已从 0.174.0 schema 移除
 audio | 音频设备 | realtime | 本机实时语音的音频设备偏好。
 audio.microphone | 麦克风 | realtime | 使用的麦克风设备名称。 | | |
 audio.speaker | 扬声器 | realtime | 使用的扬声器设备名称。 | | |

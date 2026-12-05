@@ -3,19 +3,21 @@
 Claude Code 与 Codex 的图形化配置管理器，是 Windows / macOS / Linux 桌面程序，不需要浏览器或命令行。
 
 - 可视化编辑 Claude Code 的 `settings.json`（含 `env` 环境变量）和 MCP 服务器（`~/.claude.json`、`.mcp.json`），以及 Codex 的 `config.toml`、`[features]` 功能开关和 `~/.codex/.env`。
-- 参数目录覆盖约 1,570 个参数，每个都有**中文说明、推荐值和推荐理由**。参数取自官方 schema、官方文档和已安装程序本身，并对应当前最新版本：Claude Code 2.1.327、Codex 0.170.0。
+- 参数目录覆盖 1,545 个配置项（不计分组，包含旧字段及别名），每个都有**中文说明**，常用项附推荐值和理由。设置目录已适配截至 2026-12-04 的稳定版：Claude Code 2.1.337、Codex 0.174.0；环境变量按当日官方文档更新。
 - 升级 Claude Code 或 Codex 后，可以一键「同步最新参数」。新版本新增、但还没有中文说明的参数标记为「新参数」，并显示官方英文原文。
 
 ## 功能
 
 | 页面 | 编辑的文件 | 参数数量 |
 | --- | --- | --- |
-| Claude Code · 设置 | `settings.json`（用户 / 项目 / 项目本地 / 托管策略） | 324 |
-| Claude Code · 环境变量 | `settings.json` 中的 `env` 对象 | 413 |
+| Claude Code · 设置 | `settings.json`（用户 / 项目 / 项目本地 / 托管策略） | 314 |
+| Claude Code · 环境变量 | `settings.json` 中的 `env` 对象 | 427 |
 | Claude Code · MCP 服务器 | `~/.claude.json` 的 `mcpServers`（用户 / 项目本地），`<项目>/.mcp.json`（项目） | 13 |
-| Codex · 配置 | `config.toml`（用户 / 项目 / `requirements.toml` 原始文本） | 581 |
-| Codex · 功能开关 | `config.toml` 中的 `[features]` 表 | 226 |
+| Codex · 配置 | `config.toml`（用户 / 项目 / `requirements.toml` 原始文本） | 531 |
+| Codex · 功能开关 | `config.toml` 中的 `[features]` 表 | 245 |
 | Codex · 环境变量 | `~/.codex/.env` | 15，另会自动列出 `config.toml` 引用的变量 |
+
+本次更新加入模型目录与计价、MCP 管理策略、响应处理时机、MCP 状态栏等新配置，更新功能开关阶段及默认值。旧字段保留用于查看和清理，标注为已移除；带点号的功能名称会作为一个完整键保存。Claude Code MCP 服务器的固定结构沿用 2.1.327 时整理的定义。
 
 - **界面简洁**：每个参数只显示名称和控件。点名称旁的 **?**（或把鼠标移上去）可以看到：
   - 一句话说明「改了有什么效果」，以及默认值、推荐值和注意事项；
@@ -104,7 +106,7 @@ Claude Code 与 Codex 的图形化配置管理器，是 Windows / macOS / Linux 
 | Claude Code 环境变量 | 官方文档 `code.claude.com/docs/en/env-vars` |
 | Claude Code MCP 服务器 | 已安装的 Claude Code 程序中的 MCP 配置校验规则 |
 | Codex `config.toml` | 官方仓库对应版本标签下的 `config.schema.json` |
-| Codex 功能开关 | 官方源码中的功能列表，以及 `codex features list` 输出（含阶段与默认值） |
+| Codex 功能开关 | 官方仓库对应版本标签下的 `features/src/lib.rs` 与 `legacy.rs`（阶段、默认值、旧别名；平台默认值单独标注） |
 | Codex `.env` | 官方文档 `learn.chatgpt.com/docs/config-file/environment-variables`；`.env` 加载规则已对照源码核实 |
 
 中文说明、推荐值和推荐理由写在 `catalog/zh/*.zh.txt` 中文叠加层里，与上面的官方基础定义在运行时合并。
@@ -116,9 +118,10 @@ Claude Code 与 Codex 的图形化配置管理器，是 Windows / macOS / Linux 
 1. 从本机已安装的 Claude Code 中重新提取设置 schema；
 2. 重新下载并解析 Claude Code 环境变量文档；
 3. 下载与本机 Codex 版本对应的配置 schema；
-4. 运行 `codex features list` 获取最新功能开关。
+4. 下载与本机 Codex 版本对应的功能开关源码，解析阶段、官方默认值及旧别名；
+5. 更新 Codex 环境变量文档。
 
-结果保存在 `~/.cc-cx-manager/cache/`。缓存版本比程序自带版本新时优先使用缓存，可在同一窗口中清除缓存。新增参数会立刻出现在界面中，标记为「新参数」。
+结果保存在 `~/.cc-cx-manager/cache/`。版本更高，或同版本下生成时间更新的缓存优先使用，可在同一窗口中清除缓存。新增参数会立刻出现在界面中，标记为「新参数」。功能开关默认值来自源码，避免把个人配置后的有效值误当默认值；提取结果不完整时会拒绝同步，保留原目录。
 
 ## 备份与数据目录
 
@@ -195,6 +198,8 @@ npm run dist:linux
 | `npm run gen-base` | 重新生成 `catalog/base/*.base.json`（开发者用） |
 | `node scripts/check-overlay.mjs <目录名> --list` | 检查中文叠加层：未翻译参数、多余的键、推荐值类型、格式错误 |
 | `npm run icon` | 重新生成应用图标 |
+
+维护内置目录时，可用 `--claude-version <版本> --claude-binary <程序路径> --codex-version <版本>` 指定版本与独立解包的程序，无需升级本机 CLI；例如 `npm run gen-base -- --only codex-config,codex-features --codex-version 0.174.0`。发布前应运行测试并补齐新增项的中文说明。
 
 ## 维护中文说明
 

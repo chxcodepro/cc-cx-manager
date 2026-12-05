@@ -102,7 +102,7 @@ const claudeHookHandler: Shape = {
     { k: 'allowedEnvVars', label: '允许引用的变量', s: strList('每行一个变量名'), adv: true, when: is('http') },
     { k: 'input', label: '工具参数', s: { t: 'map', of: { t: 'any' }, keyPh: '参数名' }, adv: true, when: is('mcp_tool') },
     { k: 'model', label: '模型', s: str('留空使用默认的小模型'), adv: true, when: is('prompt', 'agent') },
-    { k: 'onFailure', label: '失败时', s: enumOf([{ v: 'continue', l: '照常继续' }, { v: 'block', l: '阻止这次操作' }]), adv: true, when: is('command', 'http') },
+    { k: 'onFailure', label: '失败时', s: enumOf([{ v: 'continue', l: '照常继续' }, { v: 'block', l: '阻止这次操作' }]), adv: true, when: is('command', 'http', 'mcp_tool') },
     { k: 'continueOnBlock', label: '拦截后继续', s: bool, adv: true, when: is('prompt') },
     { k: 'async', label: '后台运行', s: bool, hint: '不等它运行完，不阻塞 Claude', adv: true, when: is('command') },
     { k: 'asyncRewake', label: '后台运行并在失败时提醒', s: bool, adv: true, when: is('command') },
@@ -236,6 +236,7 @@ const SHAPES: Record<string, Shape> = {
   theme: { t: 'union', of: [enumOf(['dark', 'light', 'dark-daltonized', 'light-daltonized', 'dark-ansi', 'light-ansi'].map((v) => ({ v })), true), { t: 'any' }] },
   timeFormat: { t: 'union', of: [enumOf([{ v: 'auto', l: '跟随系统' }, { v: '12-hour', l: '12 小时制' }, { v: '24-hour', l: '24 小时制' }, { v: '24-hour-utc', l: '24 小时制（UTC）' }], true), { t: 'any' }] },
   forceLoginOrgUUID: { t: 'union', of: [str('组织 UUID'), strList('每行一个组织 UUID')] },
+  allowedAdminConsoleOrgUUIDs: { t: 'union', of: [str('组织 UUID'), strList('每行一个组织 UUID')] },
   strictPluginOnlyCustomization: {
     t: 'union',
     of: [bool, { t: 'list', of: enumOf([{ v: 'skills', l: '技能' }, { v: 'agents', l: '代理' }, { v: 'hooks', l: 'Hooks' }, { v: 'mcp', l: 'MCP' }]), add: '添加类别', template: () => 'skills' }],
@@ -258,6 +259,7 @@ const SHAPES: Record<string, Shape> = {
   },
   // Codex config.toml
   'tui.notifications': { t: 'union', of: [bool, strList('每行一个事件，如 agent-turn-complete')] },
+  'tui.status_line_provider': { t: 'union', of: [enumOf([{ v: 'default', l: '内置状态栏' }]), { t: 'object', fields: [{ k: 'server', label: 'MCP 服务器', s: str() }, { k: 'tool', label: '状态栏工具', s: str() }] }] },
   forced_chatgpt_workspace_id: { t: 'union', of: [str('工作区 UUID'), strList('每行一个工作区 UUID')] },
   'audio.microphone_channel': { t: 'union', of: [num(), { t: 'list', of: num(), add: '添加声道', template: () => 1 }] },
   'mcp_servers.*.env_vars': {
@@ -307,6 +309,7 @@ export const FIELD_WHEN: Record<string, (entry: Obj) => boolean> = {
   'mcp_servers.*.http_headers': codexRemote,
   'mcp_servers.*.env_http_headers': codexRemote,
   'mcp_servers.*.http_headers_helper': codexRemote,
+  'mcp_servers.*.http_headers_helper_env_vars': codexRemote,
   'mcp_servers.*.auth': codexRemote,
   'mcp_servers.*.oauth.client_id': codexRemote,
   'mcp_servers.*.oauth.client_secret': codexRemote,

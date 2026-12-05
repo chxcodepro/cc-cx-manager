@@ -8,6 +8,8 @@ export function isPlainObject(v: unknown): v is Obj {
 }
 
 export function keyToPath(key: string, prefix: string[] = []): string[] {
+  // 功能名称本身可能含点（如 guardianv3.shadow_enabled），仍是 [features] 的一个键。
+  if (key.startsWith('features.')) return [...prefix, 'features', key.slice('features.'.length)];
   return [...prefix, ...key.split('.')];
 }
 
@@ -219,6 +221,11 @@ export function collectEnvRefs(cfg: Obj, source: string, out: Map<string, Item>)
           if (isPlainObject(e) && e.source === 'remote') continue;
           if (typeof n !== 'string' || n.toUpperCase().startsWith('CODEX_')) continue;
           add(n, `MCP ${id} 放行的变量`, `[mcp_servers.${id}] 的 env_vars 允许把此变量传给 MCP 服务器进程`, SECRET_HINT.test(n));
+        }
+      }
+      if (Array.isArray(s.http_headers_helper_env_vars)) {
+        for (const name of s.http_headers_helper_env_vars) {
+          add(name, `MCP ${id} 请求头辅助程序变量`, `[mcp_servers.${id}] 的 http_headers_helper_env_vars 允许把此变量传给请求头辅助程序`, typeof name === 'string' && SECRET_HINT.test(name));
         }
       }
     }

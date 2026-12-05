@@ -31,3 +31,12 @@ test('用户自选的 CODEX_ 变量名会给出警告', () => {
   collectEnvRefs({ model_providers: { p: { env_key: 'CODEX_MY_KEY' } } }, 'config.toml', out);
   assert.match(out.get('CODEX_MY_KEY').description, /Codex 会忽略/);
 });
+
+test('请求头辅助程序的环境变量加入引用列表，保留敏感值和 CODEX_ 提醒', () => {
+  const out = new Map();
+  collectEnvRefs({ mcp_servers: { remote: { url: '<YOUR_MCP_URL>', http_headers_helper_env_vars: ['MY_MCP_TOKEN', 'REGION', 'CODEX_CUSTOM', 'bad name', 123] } } }, 'config.toml', out);
+  assert.deepEqual([...out.keys()], ['MY_MCP_TOKEN', 'REGION', 'CODEX_CUSTOM']);
+  assert.equal(out.get('MY_MCP_TOKEN').sensitive, true);
+  assert.equal(out.get('REGION').sensitive, false);
+  assert.match(out.get('CODEX_CUSTOM').description, /Codex 会忽略/);
+});

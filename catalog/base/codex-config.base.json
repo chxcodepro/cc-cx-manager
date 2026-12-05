@@ -1,8 +1,8 @@
 {
  "meta": {
-  "version": "0.170.0",
-  "source": "openai/codex@rust-v0.170.0 codex-rs/core/config.schema.json",
-  "generatedAt": "2026-11-18"
+  "version": "0.174.0",
+  "source": "openai/codex@rust-v0.174.0 codex-rs/core/config.schema.json",
+  "generatedAt": "2026-12-05T06:09:28.889Z"
  },
  "items": [
   {
@@ -372,6 +372,17 @@
   {
    "key": "cloud.skills.enabled",
    "type": "boolean"
+  },
+  {
+   "key": "code_mode",
+   "type": "group",
+   "en": "Code Mode session settings."
+  },
+  {
+   "key": "code_mode.heartbeat_interval_s",
+   "type": "integer",
+   "min": 0,
+   "en": "Idle seconds between gRPC stream heartbeats. Zero (the default) disables them."
   },
   {
    "key": "compact_prompt",
@@ -745,6 +756,12 @@
    "en": "User-level marketplace entries keyed by marketplace name."
   },
   {
+   "key": "marketplaces.*.auto_update",
+   "type": "boolean",
+   "default": false,
+   "en": "Check for updates to installed Git plugins from this marketplace when plugins are listed."
+  },
+  {
    "key": "marketplaces.*.last_revision",
    "type": "string",
    "en": "Git revision Codex last successfully activated for this marketplace."
@@ -880,7 +897,7 @@
     },
     {
      "value": "ema_auth",
-     "en": "Exchange an enterprise IdP refresh token for resource-specific authorization. Alternate credentials and ordinary OAuth fallback are not permitted."
+     "en": "Exchange an enterprise IdP refresh token or, if none was issued, a current ID token for resource-specific authorization. Alternate credentials and ordinary OAuth fallback are not permitted."
     }
    ],
    "en": "Authentication flow for an HTTP MCP server. Explicit credentials take precedence for OAuth and ChatGPT; EMA rejects alternate credentials and fallback."
@@ -949,7 +966,13 @@
   },
   {
    "key": "mcp_servers.*.http_headers_helper",
-   "type": "string"
+   "type": "string",
+   "en": "Local shell command that prints a JSON object of HTTP headers. If the same entry sets http_headers_helper_env_vars (even to []), use an unquoted absolute executable path instead (ending in .exe on Windows)."
+  },
+  {
+   "key": "mcp_servers.*.http_headers_helper_env_vars",
+   "type": "string[]",
+   "en": "Extra host environment variables to pass to the helper. A nonempty list requires the URL and absolute helper path in the same user or administrator entry. Set an empty list to clear an inherited grant. Revocation applies to new sessions and to open threads after a successful MCP configuration reload."
   },
   {
    "key": "mcp_servers.*.name",
@@ -1897,115 +1920,24 @@
    ]
   },
   {
-   "key": "realtime.voice",
+   "key": "responses",
+   "type": "group",
+   "en": "Controls how Codex processes model responses."
+  },
+  {
+   "key": "responses.process_mode",
    "type": "enum",
    "enum": [
     {
-     "value": "alloy"
+     "value": "streaming",
+     "en": "Process items as they arrive. A tool can start before its response is complete."
     },
     {
-     "value": "arbor"
-    },
-    {
-     "value": "ash"
-    },
-    {
-     "value": "aube"
-    },
-    {
-     "value": "ballad"
-    },
-    {
-     "value": "breeze"
-    },
-    {
-     "value": "bubbie"
-    },
-    {
-     "value": "cedar"
-    },
-    {
-     "value": "coral"
-    },
-    {
-     "value": "cove"
-    },
-    {
-     "value": "echo"
-    },
-    {
-     "value": "ember"
-    },
-    {
-     "value": "haetsal"
-    },
-    {
-     "value": "hanul"
-    },
-    {
-     "value": "himari"
-    },
-    {
-     "value": "juniper"
-    },
-    {
-     "value": "leher"
-    },
-    {
-     "value": "maple"
-    },
-    {
-     "value": "marin"
-    },
-    {
-     "value": "miko"
-    },
-    {
-     "value": "neer"
-    },
-    {
-     "value": "porto"
-    },
-    {
-     "value": "rindo"
-    },
-    {
-     "value": "rio"
-    },
-    {
-     "value": "rivage"
-    },
-    {
-     "value": "sage"
-    },
-    {
-     "value": "selva"
-    },
-    {
-     "value": "shimmer"
-    },
-    {
-     "value": "sol"
-    },
-    {
-     "value": "sonna"
-    },
-    {
-     "value": "spruce"
-    },
-    {
-     "value": "tinta"
-    },
-    {
-     "value": "vale"
-    },
-    {
-     "value": "verse"
-    },
-    {
-     "value": "viola"
+     "value": "after_complete_response",
+     "en": "Process buffered items in order after the response completes, synchronous post-hooks finish, and any budget charges are posted."
     }
-   ]
+   ],
+   "en": "When to process response items, including text and tool calls. Defaults to `streaming`."
   },
   {
    "key": "responses_api_metadata",
@@ -2016,6 +1948,23 @@
    "key": "review_model",
    "type": "string",
    "en": "Review model override used by the `/review` feature."
+  },
+  {
+   "key": "rollout_trace",
+   "type": "group",
+   "en": "Capture limits for local rollout traces when recording is enabled."
+  },
+  {
+   "key": "rollout_trace.max_bytes",
+   "type": "integer",
+   "min": 0,
+   "en": "Maximum bytes for the manifest, event log, and compressed payload shards. Defaults to 256 MiB."
+  },
+  {
+   "key": "rollout_trace.max_payload_bytes",
+   "type": "integer",
+   "min": 0,
+   "en": "Maximum uncompressed bytes retained per new body or separated value. Defaults to 64 MiB."
   },
   {
    "key": "sandbox_mode",
@@ -2199,19 +2148,6 @@
    "en": "Nested tools section for feature toggles"
   },
   {
-   "key": "tools.client_search_provider",
-   "type": "enum",
-   "enum": [
-    {
-     "value": "standalone"
-    },
-    {
-     "value": "search_mcp"
-    }
-   ],
-   "en": "Client provider preference when the model does not select a provider."
-  },
-  {
    "key": "tools.experimental_request_user_input",
    "type": "group"
   },
@@ -2329,8 +2265,8 @@
   {
    "key": "tui.collapse_turn_details",
    "type": "boolean",
-   "default": false,
-   "en": "Summarize tool calls and collapse completed turns in the full-screen transcript. Defaults to `false`."
+   "default": true,
+   "en": "Summarize tool calls and collapse completed turns in the full-screen transcript. Defaults to `true`."
   },
   {
    "key": "tui.copy_on_select",
@@ -2357,6 +2293,12 @@
    "type": "boolean",
    "default": false,
    "en": "Deselect read-only transcript or footer text after Copy on select confirms delivery. Editable composer selections remain visible. Defaults to `false` and has no effect when Copy on select is off."
+  },
+  {
+   "key": "tui.default_cloud_environments",
+   "type": "json",
+   "default": {},
+   "en": "Preferred saved Cloud environment IDs, indexed by project and local user identity. Read from the user configuration only."
   },
   {
    "key": "tui.default_hosts",
@@ -2435,6 +2377,8 @@
      "hide": null,
      "new_task": null,
      "new_worktree": null,
+     "next_group": null,
+     "previous_group": null,
      "rename": null,
      "resume": null,
      "search": null,
@@ -2469,8 +2413,10 @@
      "history_search_next": null,
      "history_search_previous": null,
      "queue": null,
+     "redo": null,
      "submit": null,
-     "toggle_shortcuts": null
+     "toggle_shortcuts": null,
+     "undo": null
     },
     "editor": {
      "delete_backward": null,
@@ -2493,6 +2439,7 @@
     },
     "global": {
      "change_host": null,
+     "choose_cloud_environment": null,
      "clear_terminal": null,
      "close_sidebar_tab": null,
      "copy": null,
@@ -2546,6 +2493,7 @@
      "half_page_up": null,
      "jump_bottom": null,
      "jump_top": null,
+     "mark_markdown": null,
      "page_down": null,
      "page_up": null,
      "scroll_down": null,
@@ -2641,6 +2589,8 @@
     "hide": null,
     "new_task": null,
     "new_worktree": null,
+    "next_group": null,
+    "previous_group": null,
     "rename": null,
     "resume": null,
     "search": null,
@@ -2679,6 +2629,16 @@
    "key": "tui.keymap.agents.new_worktree",
    "type": "json",
    "en": "Open a new session in a worktree from the project default branch."
+  },
+  {
+   "key": "tui.keymap.agents.next_group",
+   "type": "json",
+   "en": "Select the first task in the next group."
+  },
+  {
+   "key": "tui.keymap.agents.previous_group",
+   "type": "json",
+   "en": "Select the first task in the previous group."
   },
   {
    "key": "tui.keymap.agents.rename",
@@ -2845,8 +2805,10 @@
     "history_search_next": null,
     "history_search_previous": null,
     "queue": null,
+    "redo": null,
     "submit": null,
-    "toggle_shortcuts": null
+    "toggle_shortcuts": null,
+    "undo": null
    },
    "en": "Composer context keybindings. These override corresponding `global` actions."
   },
@@ -2866,6 +2828,11 @@
    "en": "Queue the current composer draft while a task is running."
   },
   {
+   "key": "tui.keymap.composer.redo",
+   "type": "json",
+   "en": "Redo an undone composer edit."
+  },
+  {
    "key": "tui.keymap.composer.submit",
    "type": "json",
    "en": "Submit the current composer draft."
@@ -2874,6 +2841,11 @@
    "key": "tui.keymap.composer.toggle_shortcuts",
    "type": "json",
    "en": "Toggle the composer shortcut overlay."
+  },
+  {
+   "key": "tui.keymap.composer.undo",
+   "type": "json",
+   "en": "Undo the last edit to the composer draft."
   },
   {
    "key": "tui.keymap.editor",
@@ -2989,6 +2961,7 @@
    "type": "group",
    "default": {
     "change_host": null,
+    "choose_cloud_environment": null,
     "clear_terminal": null,
     "close_sidebar_tab": null,
     "copy": null,
@@ -3028,6 +3001,11 @@
    "key": "tui.keymap.global.change_host",
    "type": "json",
    "en": "Change where a new conversation runs."
+  },
+  {
+   "key": "tui.keymap.global.choose_cloud_environment",
+   "type": "json",
+   "en": "Choose a saved environment for a new Cloud conversation."
   },
   {
    "key": "tui.keymap.global.clear_terminal",
@@ -3267,6 +3245,7 @@
     "half_page_up": null,
     "jump_bottom": null,
     "jump_top": null,
+    "mark_markdown": null,
     "page_down": null,
     "page_up": null,
     "scroll_down": null,
@@ -3308,6 +3287,11 @@
    "key": "tui.keymap.pager.jump_top",
    "type": "json",
    "en": "Jump to the beginning."
+  },
+  {
+   "key": "tui.keymap.pager.mark_markdown",
+   "type": "json",
+   "en": "Mark Markdown structure under the caret in transcript selection mode."
   },
   {
    "key": "tui.keymap.pager.page_down",
@@ -3984,6 +3968,11 @@
    "key": "tui.status_line",
    "type": "string[]",
    "en": "Ordered list of status line item identifiers.\n\nWhen set, the TUI renders the selected items as the status line. When unset, the TUI defaults to: `model-with-reasoning`, `current-dir`, and `thread-name`."
+  },
+  {
+   "key": "tui.status_line_provider",
+   "type": "json",
+   "en": "Local status line selection. Set to \"default\" for built-in items or specify an MCP server and tool."
   },
   {
    "key": "tui.status_line_use_colors",

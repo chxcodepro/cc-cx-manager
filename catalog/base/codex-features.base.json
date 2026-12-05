@@ -1,8 +1,8 @@
 {
  "meta": {
-  "version": "0.170.0",
-  "source": "openai/codex@rust-v0.170.0 features/src/lib.rs + codex features list",
-  "generatedAt": "2026-11-18"
+  "version": "0.174.0",
+  "source": "openai/codex@rust-v0.174.0 features/src/lib.rs + legacy.rs",
+  "generatedAt": "2026-12-05T06:09:29.140Z"
  },
  "items": [
   {
@@ -21,6 +21,13 @@
    "en": "Restrict CLI resume of attributed local threads to their creator."
   },
   {
+   "key": "features.statsig_gates",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Fetch Statsig decisions for this harness."
+  },
+  {
    "key": "features.daemon_auto_start",
    "type": "boolean",
    "stage": "stable",
@@ -30,8 +37,8 @@
   {
    "key": "features.tui_workspace",
    "type": "boolean",
-   "stage": "under development",
-   "default": false,
+   "stage": "stable",
+   "default": true,
    "en": "Enable workspace behavior for side conversations in the owned TUI."
   },
   {
@@ -44,9 +51,10 @@
   {
    "key": "features.tui_extensions_statusline",
    "type": "boolean",
-   "stage": "under development",
+   "stage": "experimental",
    "default": false,
-   "en": "Enable experimental MCP status line providers."
+   "en": "Restart the TUI, then use /statusline. (Enable experimental MCP status line providers.)",
+   "featureName": "Custom status line"
   },
   {
    "key": "features.app_server_websocket_compression",
@@ -60,14 +68,16 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed no-op; use `tui.fullscreen_transcript` instead."
+   "en": "Removed no-op; use `tui.fullscreen_transcript` instead.",
+   "deprecated": true
   },
   {
    "key": "features.undo",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op so old configs can still parse `undo`."
+   "en": "Removed compatibility flag retained as a no-op so old configs can still parse `undo`.",
+   "deprecated": true
   },
   {
    "key": "features.shell_tool",
@@ -98,6 +108,13 @@
    "en": "Allow registration of the built-in sleep tool."
   },
   {
+   "key": "features.secret_auth_storage",
+   "type": "boolean",
+   "stage": "stable",
+   "en": "Store CLI auth in the encrypted local secrets backend when keyring storage is selected.",
+   "defaultNote": "Windows 默认开启，macOS / Linux 默认关闭"
+  },
+  {
    "key": "features.unified_exec",
    "type": "boolean",
    "stage": "stable",
@@ -116,14 +133,16 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the retired patched zsh backend."
+   "en": "Removed compatibility flag for the retired patched zsh backend.",
+   "deprecated": true
   },
   {
    "key": "features.unified_exec_zsh_fork",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the retired patched zsh backend."
+   "en": "Removed compatibility flag for the retired patched zsh backend.",
+   "deprecated": true
   },
   {
    "key": "features.shell_snapshot",
@@ -162,6 +181,20 @@
    "en": "Allow turns to start while selected executors are still starting."
   },
   {
+   "key": "features.per_environment_context",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Describe each selected environment's filesystem and permissions separately."
+  },
+  {
+   "key": "features.compact_filesystem_context",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Describe uniform workspace-write permissions without repeating paths or nested XML."
+  },
+  {
    "key": "features.cwd_relative_turn_diffs",
    "type": "boolean",
    "stage": "under development",
@@ -173,7 +206,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the deleted JavaScript REPL feature."
+   "en": "Removed compatibility flag for the deleted JavaScript REPL feature.",
+   "deprecated": true
   },
   {
    "key": "features.content_item_kinds",
@@ -197,11 +231,19 @@
    "en": "Record model-attempted tool calls in internal Responses metadata."
   },
   {
+   "key": "features.connector_tool_result_passthrough",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Record executed tool calls and attach eligible connector results to their metadata."
+  },
+  {
    "key": "features.stable_environment_tools",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Advertise enabled environment-backed tools and their shell parameters before the executor is ready. Actual execution still requires a usable environment and its policy."
+   "en": "Advertise enabled environment-backed tools and their shell parameters before the executor is ready. Actual execution still requires a usable environment and its policy.",
+   "deprecated": true
   },
   {
    "key": "features.code_mode",
@@ -218,11 +260,19 @@
    "en": "Expose ranked tool discovery inside JavaScript code mode."
   },
   {
+   "key": "features.code_mode_mcp_result_dedup",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Omit duplicate MCP text fallbacks when Code Mode prints the original result."
+  },
+  {
    "key": "features.code_mode_buffered_exec",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the configurable code-mode exec yield timeout."
+   "en": "Removed compatibility flag for the configurable code-mode exec yield timeout.",
+   "deprecated": true
   },
   {
    "key": "features.code_mode_host",
@@ -234,9 +284,10 @@
   {
    "key": "features.code_mode_host_grpc",
    "type": "boolean",
-   "stage": "stable",
-   "default": true,
-   "en": "Use gRPC over stdio for the process-owned code-mode host."
+   "stage": "removed",
+   "default": false,
+   "en": "Removed compatibility flag. The local code-mode host always uses gRPC over stdio.",
+   "deprecated": true
   },
   {
    "key": "features.code_mode_host_output_truncation",
@@ -253,6 +304,13 @@
    "en": "Establish the code-mode host connection during session startup."
   },
   {
+   "key": "features.restored_history_prewarm",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Warm persisted thread history before the first generation on cold resume."
+  },
+  {
    "key": "features.code_mode_interrupt",
    "type": "boolean",
    "stage": "stable",
@@ -264,7 +322,15 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for Code Mode tool description ordering."
+   "en": "Removed compatibility flag for Code Mode tool description ordering.",
+   "deprecated": true
+  },
+  {
+   "key": "features.code_mode_all_tools_schema",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Expose a separate TypeScript signature for each tool in ALL_TOOLS."
   },
   {
    "key": "features.instant_interrupt",
@@ -299,28 +365,39 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the deleted JavaScript REPL tool-only mode."
+   "en": "Removed compatibility flag for the deleted JavaScript REPL tool-only mode.",
+   "deprecated": true
   },
   {
    "key": "features.terminal_resize_reflow",
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag. Transcript scrollback reflow on terminal resize is always on."
+   "en": "Removed compatibility flag. Transcript scrollback reflow on terminal resize is always on.",
+   "deprecated": true
   },
   {
    "key": "features.web_search_request",
    "type": "boolean",
    "stage": "deprecated",
    "default": false,
-   "en": "Allow the model to request web searches that fetch live content."
+   "en": "Allow the model to request web searches that fetch live content.",
+   "deprecated": true
   },
   {
    "key": "features.web_search_cached",
    "type": "boolean",
    "stage": "deprecated",
    "default": false,
-   "en": "Allow the model to request web searches that fetch cached content. Takes precedence over `WebSearchRequest`."
+   "en": "Allow the model to request web searches that fetch cached content. Takes precedence over `WebSearchRequest`.",
+   "deprecated": true
+  },
+  {
+   "key": "features.web_search_indexed_default",
+   "type": "boolean",
+   "stage": "stable",
+   "default": false,
+   "en": "Prefer indexed search when the implicit cached default can be upgraded."
   },
   {
    "key": "features.standalone_web_search",
@@ -330,25 +407,20 @@
    "en": "Expose the extension-backed standalone web search tool."
   },
   {
-   "key": "features.hosted_search_policy",
-   "type": "boolean",
-   "stage": "under development",
-   "default": false,
-   "en": "Let the host authorize MCP search independently of native search through per-turn policy."
-  },
-  {
    "key": "features.search_tool",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Legacy search-tool feature flag kept for backward compatibility."
+   "en": "Legacy search-tool feature flag kept for backward compatibility.",
+   "deprecated": true
   },
   {
    "key": "features.codex_git_commit",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed legacy git commit attribution guidance flag."
+   "en": "Removed legacy git commit attribution guidance flag.",
+   "deprecated": true
   },
   {
    "key": "features.runtime_metrics",
@@ -369,13 +441,14 @@
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Persist rollout metadata to a local SQLite database."
+   "en": "Persist rollout metadata to a local SQLite database.",
+   "deprecated": true
   },
   {
    "key": "features.memories",
    "type": "boolean",
    "stage": "stable",
-   "default": true,
+   "default": false,
    "en": "Enable startup memory extraction and file-backed memory consolidation."
   },
   {
@@ -397,7 +470,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag; local_thread_store_compression controls all rollout files."
+   "en": "Removed compatibility flag; local_thread_store_compression controls all rollout files.",
+   "deprecated": true
   },
   {
    "key": "features.background_paginated_rollout_migration",
@@ -405,6 +479,13 @@
    "stage": "under development",
    "default": false,
    "en": "Migrate legacy local rollout files to paginated history in the background."
+  },
+  {
+   "key": "features.realtime_frames_local",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Enroll paginated local threads in canonical realtime frame history."
   },
   {
    "key": "features.chronicle",
@@ -418,7 +499,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the deleted apply_patch fallback feature."
+   "en": "Removed compatibility flag for the deleted apply_patch fallback feature.",
+   "deprecated": true
   },
   {
    "key": "features.apply_patch_streaming_events",
@@ -432,7 +514,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag. Patches always preserve existing line endings."
+   "en": "Removed compatibility flag. Patches always preserve existing line endings.",
+   "deprecated": true
   },
   {
    "key": "features.exec_permission_approvals",
@@ -467,35 +550,40 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed legacy Linux bubblewrap opt-in flag retained as a no-op so old wrappers and config can still parse it."
+   "en": "Removed legacy Linux bubblewrap opt-in flag retained as a no-op so old wrappers and config can still parse it.",
+   "deprecated": true
   },
   {
    "key": "features.use_legacy_landlock",
    "type": "boolean",
    "stage": "deprecated",
    "default": false,
-   "en": "Use the legacy Landlock Linux sandbox fallback instead of the default bubblewrap pipeline."
+   "en": "Request the legacy Landlock mode of the Linux sandbox.",
+   "deprecated": true
   },
   {
    "key": "features.request_rule",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Allow the model to request approval and propose exec rules."
+   "en": "Allow the model to request approval and propose exec rules.",
+   "deprecated": true
   },
   {
    "key": "features.experimental_windows_sandbox",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Enable Windows sandbox (restricted token) on Windows."
+   "en": "Enable Windows sandbox (restricted token) on Windows.",
+   "deprecated": true
   },
   {
    "key": "features.elevated_windows_sandbox",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Use the elevated Windows sandbox pipeline (setup + runner)."
+   "en": "Use the elevated Windows sandbox pipeline (setup + runner).",
+   "deprecated": true
   },
   {
    "key": "features.windows_sandbox_service",
@@ -516,7 +604,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Legacy remote models flag kept for backward compatibility."
+   "en": "Legacy remote models flag kept for backward compatibility.",
+   "deprecated": true
   },
   {
    "key": "features.api_key_model_discovery",
@@ -580,7 +669,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag. Managed worktrees and repository-aware sessions are always available."
+   "en": "Removed compatibility flag. Managed worktrees and repository-aware sessions are always available.",
+   "deprecated": true
   },
   {
    "key": "features.respect_system_proxy",
@@ -602,7 +692,8 @@
    "type": "boolean",
    "stage": "deprecated",
    "default": true,
-   "en": "Enable collab tools."
+   "en": "Enable collab tools.",
+   "deprecated": true
   },
   {
    "key": "features.multi_agent_v2",
@@ -672,14 +763,16 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op."
+   "en": "Removed compatibility flag retained as a no-op.",
+   "deprecated": true
   },
   {
    "key": "features.enable_fanout",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the deleted agent-job tools."
+   "en": "Removed compatibility flag for the deleted agent-job tools.",
+   "deprecated": true
   },
   {
    "key": "features.apps",
@@ -687,6 +780,13 @@
    "stage": "stable",
    "default": true,
    "en": "Enable apps."
+  },
+  {
+   "key": "features.catalog_apps_instructions",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Use Apps usage instructions from the selected model's catalog entry."
   },
   {
    "key": "features.psp",
@@ -719,15 +819,22 @@
   {
    "key": "features.mcp_connection_sharing",
    "type": "boolean",
-   "stage": "under development",
-   "default": false,
+   "stage": "stable",
+   "default": true,
    "en": "Discover and share eligible local stdio connections across chats."
+  },
+  {
+   "key": "features.mcp_shared_repl_cwd",
+   "type": "boolean",
+   "stage": "stable",
+   "default": true,
+   "en": "Use the app server's fixed launch directories for shared REPL servers."
   },
   {
    "key": "features.mcp_lazy_stdio_startup",
    "type": "boolean",
-   "stage": "under development",
-   "default": false,
+   "stage": "stable",
+   "default": true,
    "en": "Defer optional stdio server startup in regular chats with a warm tool catalog."
   },
   {
@@ -770,21 +877,24 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the legacy Apps MCP path override."
+   "en": "Removed compatibility flag for the legacy Apps MCP path override.",
+   "deprecated": true
   },
   {
    "key": "features.tool_search",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op now that tool_search is always enabled."
+   "en": "Removed compatibility flag retained as a no-op now that tool_search is always enabled.",
+   "deprecated": true
   },
   {
    "key": "features.tool_search_always_defer_mcp_tools",
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag. MCP tools are always deferred when tool_search is available."
+   "en": "Removed compatibility flag. MCP tools are always deferred when tool_search is available.",
+   "deprecated": true
   },
   {
    "key": "features.deferred_tool_world_state",
@@ -796,9 +906,10 @@
   {
    "key": "features.command_sessions_world_state",
    "type": "boolean",
-   "stage": "under development",
+   "stage": "removed",
    "default": false,
-   "en": "Publish retained command sessions through incremental world state."
+   "en": "Removed compatibility flag. World state always tracks retained command sessions.",
+   "deprecated": true
   },
   {
    "key": "features.incremental_tools",
@@ -854,7 +965,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the deleted unavailable-tool placeholder backfill."
+   "en": "Removed compatibility flag for the deleted unavailable-tool placeholder backfill.",
+   "deprecated": true
   },
   {
    "key": "features.tool_suggest",
@@ -910,7 +1022,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for plugin-bundled lifecycle hooks."
+   "en": "Removed compatibility flag for plugin-bundled lifecycle hooks.",
+   "deprecated": true
   },
   {
    "key": "features.in_app_browser",
@@ -962,6 +1075,13 @@
    "en": "Allow desktop apps to perform in-app updates.  Requirements-only gate: this should be set from requirements, not user config."
   },
   {
+   "key": "features.daemon_updates",
+   "type": "boolean",
+   "stage": "stable",
+   "default": true,
+   "en": "Allow automatic and explicit daemon updates.  Requirements-only gate: this should be set from requirements, not user config."
+  },
+  {
    "key": "features.browser_use",
    "type": "boolean",
    "stage": "stable",
@@ -1001,7 +1121,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for plugin discovery prefetch."
+   "en": "Removed compatibility flag for plugin discovery prefetch.",
+   "deprecated": true
   },
   {
    "key": "features.plugin_sharing",
@@ -1015,7 +1136,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op."
+   "en": "Removed compatibility flag retained as a no-op.",
+   "deprecated": true
   },
   {
    "key": "features.image_generation",
@@ -1023,6 +1145,13 @@
    "stage": "stable",
    "default": true,
    "en": "Enable extension-backed image generation."
+  },
+  {
+   "key": "features.defer_image_generation",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Load the image generation tool definition on demand in code mode."
   },
   {
    "key": "features.image_generation_animation",
@@ -1039,6 +1168,13 @@
    "en": "Omit inline image and audio content from app-server item notifications."
   },
   {
+   "key": "features.file_backed_tool_audio",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Allow this host's attachment store to prepare fresh tool audio before persistence."
+  },
+  {
    "key": "features.image_resize_notice",
    "type": "boolean",
    "stage": "under development",
@@ -1053,24 +1189,33 @@
    "en": "Apply one shared pixel and token budget to every image, regardless of legacy detail hints."
   },
   {
+   "key": "features.safe_image_decoder",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Normalize prompt images with the reviewed image sanitizer."
+  },
+  {
    "key": "features.resize_all_images",
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag for always-on centralized image preparation."
+   "en": "Removed compatibility flag for always-on centralized image preparation.",
+   "deprecated": true
   },
   {
    "key": "features.item_ids",
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag for always-on response item IDs."
+   "en": "Removed compatibility flag for always-on response item IDs.",
+   "deprecated": true
   },
   {
    "key": "features.concurrent_reasoning_summaries",
    "type": "boolean",
-   "stage": "under development",
-   "default": false,
+   "stage": "stable",
+   "default": true,
    "en": "Request sequential cutoff reasoning summary delivery."
   },
   {
@@ -1097,9 +1242,10 @@
   {
    "key": "features.skill_search",
    "type": "boolean",
-   "stage": "stable",
-   "default": true,
-   "en": "Run cheap skill-search methods in shadow mode and emit experiment metrics."
+   "stage": "removed",
+   "default": false,
+   "en": "Removed compatibility flag for shadow skill ranking.",
+   "deprecated": true
   },
   {
    "key": "features.skill_catalog_deltas",
@@ -1113,7 +1259,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for deleted skill env var dependency prompting."
+   "en": "Removed compatibility flag for deleted skill env var dependency prompting.",
+   "deprecated": true
   },
   {
    "key": "features.mentions_v2",
@@ -1127,7 +1274,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Steer feature flag - when enabled, Enter submits immediately instead of queuing. Kept for config backward compatibility; behavior is always steer-enabled."
+   "en": "Steer feature flag - when enabled, Enter submits immediately instead of queuing. Kept for config backward compatibility; behavior is always steer-enabled.",
+   "deprecated": true
   },
   {
    "key": "features.default_mode_request_user_input",
@@ -1141,7 +1289,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for model-enabled async user messaging."
+   "en": "Removed compatibility flag for model-enabled async user messaging.",
+   "deprecated": true
   },
   {
    "key": "features.send_message_to_user_async",
@@ -1183,7 +1332,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for always-on thread-owned Guardian context."
+   "en": "Removed compatibility flag for always-on thread-owned Guardian context.",
+   "deprecated": true
   },
   {
    "key": "features.guardian_reuse_parent_compaction",
@@ -1205,6 +1355,21 @@
    "stage": "under development",
    "default": false,
    "en": "Review state-changing MAv2 calls and preserve native calls in Guardian history."
+  },
+  {
+   "key": "features.guardian_native_action_framing",
+   "type": "boolean",
+   "stage": "removed",
+   "default": false,
+   "en": "Removed compatibility flag. Native MAv2 reviews frame the pending call automatically.",
+   "deprecated": true
+  },
+  {
+   "key": "features.guardian_nested_approval_context",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Include the verified enclosing invocation in nested Guardian approvals."
   },
   {
    "key": "features.guardian_enhanced_node_repl_transcripts",
@@ -1263,11 +1428,19 @@
    "en": "Enable Guardian V3 integrations."
   },
   {
+   "key": "features.guardianv3.shadow_enabled",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Observe Guardian V3 alongside the existing automatic reviewer."
+  },
+  {
    "key": "features.guardian_ext",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the unused Guardian extension prototype."
+   "en": "Removed compatibility flag for the unused Guardian extension prototype.",
+   "deprecated": true
   },
   {
    "key": "features.goals",
@@ -1312,6 +1485,13 @@
    "en": "Add current-time reminders to model-visible context."
   },
   {
+   "key": "features.utc_environment_date",
+   "type": "boolean",
+   "stage": "under development",
+   "default": false,
+   "en": "Use UTC for the date in model-visible environment context."
+  },
+  {
    "key": "features.nonfatal_clock_read_errors",
    "type": "boolean",
    "stage": "under development",
@@ -1323,7 +1503,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Enable collaboration modes (Plan, Default). Kept for config backward compatibility; behavior is always collaboration-modes-enabled."
+   "en": "Enable collaboration modes (Plan, Default). Kept for config backward compatibility; behavior is always collaboration-modes-enabled.",
+   "deprecated": true
   },
   {
    "key": "features.tool_call_mcp_elicitation",
@@ -1350,14 +1531,14 @@
    "key": "features.gcp_setup_wizard",
    "type": "boolean",
    "stage": "stable",
-   "default": false,
+   "default": true,
    "en": "Offer Google Cloud Vertex AI setup during TUI sign-in onboarding."
   },
   {
    "key": "features.gateway_setup_wizard",
    "type": "boolean",
    "stage": "stable",
-   "default": false,
+   "default": true,
    "en": "Offer custom gateway setup during TUI sign-in onboarding."
   },
   {
@@ -1365,7 +1546,8 @@
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op."
+   "en": "Removed compatibility flag retained as a no-op.",
+   "deprecated": true
   },
   {
    "key": "features.artifact",
@@ -1400,56 +1582,72 @@
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag. TUI voice availability follows platform support."
+   "en": "Removed compatibility flag. TUI voice availability follows platform support.",
+   "deprecated": true
   },
   {
    "key": "features.remote_control",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag for the deleted remote control feature."
+   "en": "Removed compatibility flag for the deleted remote control feature.",
+   "deprecated": true
   },
   {
    "key": "features.image_detail_original",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op so old wrappers can still pass `--enable image_detail_original`."
+   "en": "Removed compatibility flag retained as a no-op so old wrappers can still pass `--enable image_detail_original`.",
+   "deprecated": true
   },
   {
    "key": "features.tui_app_server",
    "type": "boolean",
    "stage": "removed",
    "default": true,
-   "en": "Removed compatibility flag. The TUI now always uses the app-server implementation."
+   "en": "Removed compatibility flag. The TUI now always uses the app-server implementation.",
+   "deprecated": true
+  },
+  {
+   "key": "features.prevent_idle_sleep",
+   "type": "boolean",
+   "stage": "experimental",
+   "default": false,
+   "en": "Keep your computer awake while Codex is running a thread. (Prevent idle system sleep while a turn is actively running.)",
+   "featureName": "Prevent sleep while running"
   },
   {
    "key": "features.workspace_owner_usage_nudge",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility flag retained as a no-op now that workspace owner usage nudges are always enabled."
+   "en": "Removed compatibility flag retained as a no-op now that workspace owner usage nudges are always enabled.",
+   "deprecated": true
   },
   {
    "key": "features.responses_websockets",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Legacy rollout flag for Responses API WebSocket transport experiments."
+   "en": "Legacy rollout flag for Responses API WebSocket transport experiments.",
+   "deprecated": true
   },
   {
    "key": "features.responses_websockets_v2",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Legacy rollout flag for Responses API WebSocket transport v2 experiments."
+   "en": "Legacy rollout flag for Responses API WebSocket transport v2 experiments.",
+   "deprecated": true
   },
   {
    "key": "features.remote_compaction_v2",
    "type": "boolean",
    "stage": "removed",
    "default": false,
-   "en": "Removed compatibility key, still advertised to the Responses API."
+   "en": "Removed compatibility key, still advertised to the Responses API.",
+   "deprecated": true
   },
   {
    "key": "features.async_compaction",
@@ -1586,18 +1784,6 @@
    "en": "Legacy alias of `hooks`.",
    "aliasOf": "hooks",
    "deprecated": true
-  },
-  {
-   "key": "features.prevent_idle_sleep",
-   "type": "boolean",
-   "stage": "experimental",
-   "default": false
-  },
-  {
-   "key": "features.secret_auth_storage",
-   "type": "boolean",
-   "stage": "stable",
-   "default": true
   }
  ]
 }

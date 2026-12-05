@@ -1,0 +1,22 @@
+permissions.workingDirectoriesExclude | 宿主把指定路径排除在工作目录权限之外
+additionalDirectoryConfigRoots | 宿主为附加目录指定配置来源
+modelPricing.overrides.*.cacheWrite5m | 设置五分钟缓存写入单价
+modelPricing.overrides.*.cacheWrite1h | 设置一小时缓存写入单价
+modelPricing.overrides.*.longPrompt | 为长提示单独设置阈值与价格
+modelPricing.overrides.*.longPrompt.input | 设置长提示输入单价
+modelPricing.overrides.*.longPrompt.output | 设置长提示输出单价
+modelPricing.overrides.*.longPrompt.cacheRead | 设置长提示缓存读取单价
+modelPricing.overrides.*.longPrompt.abovePromptTokens | 超过多少 token 改用长提示价格
+modelPricing.overrides.*.longPrompt.cacheWrite5m | 设置长提示五分钟缓存写入单价
+modelPricing.overrides.*.longPrompt.cacheWrite1h | 设置长提示一小时缓存写入单价
+modelCatalogUrl | 管理员指定已签名模型目录或镜像
+modelCatalogPublicKey | 用公钥验证自托管模型目录
+disableDirectMcpSkills | 管理员关闭直连 MCP 技能，保留工具
+disableLocalMcpServers | 管理员限制可启动的本地 MCP 服务
+desktopMcpServersListScope | 指定桌面 MCP 允许及拒绝名单的范围
+allowedAdminConsoleOrgUUIDs | 限制可登录的管理控制台组织
+sandbox.allowManagedExcludedCommandsOnly | 沙箱只接受管理员指定的排除命令
+downloadsMirrorUrl | 从 Anthropic 政府版镜像安装和更新
+remoteMessageReceipts | 控制远程消息通知是否唤醒会话
+modelPricing.overrides.*.cacheWrite | 旧版缓存写入价格与新字段的回退值
+fileCheckpointingEnabled | 编辑前保存快照，便于回退

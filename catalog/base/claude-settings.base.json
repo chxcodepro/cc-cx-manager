@@ -1,8 +1,8 @@
 {
  "meta": {
-  "version": "2.1.327",
+  "version": "2.1.337",
   "source": "Claude Code 程序内置 settings schema",
-  "generatedAt": "2026-11-18"
+  "generatedAt": "2026-12-05T06:09:26.946Z"
  },
  "items": [
   {
@@ -302,6 +302,11 @@
    "type": "string[]"
   },
   {
+   "key": "permissions.workingDirectoriesExclude",
+   "en": "For the program that starts Claude Code: read only from --settings and from settings that program sends while the session runs; ignored in user, project, local and managed settings. Absolute paths, each a folder with all below it or one file, that blockReadsOutsideWorkingDirectories, blockFileToolReadsOutsideWorkingDirectories and blockWritesOutsideWorkingDirectories count as outside every working directory that holds them. A path is refused if it, or where its links lead, lies in a listed path, in any letter case, or above one that no Read deny rule covers (a Grep or Glob rooted there would walk into it; a deny rule keeps those two out, unless a \"!\" rule is also in force); for a search the path judged is its root, not each file found below it. Still let through: a working directory, or for reads a path of blockReadsExemptPaths, that is the listed path or lies inside it, and the files that Claude Code keeps for the session. It allows nothing, binds what those three settings bind, and does nothing with all of them off. Each path counts as written: a link in it is not followed, so list every spelling. Once listed, a path stays listed for the life of the process. Ignored: a relative path, and one that starts with ~, has a \"..\" segment or has white space at either end. Does not change what sandboxed commands may read or write.",
+   "type": "string[]"
+  },
+  {
    "key": "permissions.disableAutoMode",
    "en": "Disable auto mode",
    "type": "enum",
@@ -322,6 +327,11 @@
    "type": "string[]"
   },
   {
+   "key": "additionalDirectoryConfigRoots",
+   "en": "@internal For the program that starts Claude Code only: read from --settings and from settings that program sends while the session runs; ignored in settings files. Maps an added folder (--add-dir, or a claim's additional_directories) by its absolute path, also matched by its real path, to the absolute path of the checkout whose .claude skills, commands, agents and plugin settings that folder then reads instead of its own; file access stays with the folder. Full contract, with when to send it and what makes a root unusable: apps/cli/docs/desktop-host-contract.md, entry additionalDirectoryConfigRoots.",
+   "type": "map"
+  },
+  {
    "key": "model",
    "en": "Override the default model used by Claude Code",
    "type": "string"
@@ -333,7 +343,7 @@
   },
   {
    "key": "availableModels",
-   "en": "Allowlist of models that users can select. Accepts family aliases (\"opus\" allows any opus version), version prefixes (\"opus-4-5\" allows that version and any model ID that extends it, so \"claude-opus-5\" also allows \"claude-opus-5-5\"), and full model IDs. If undefined, all models are available. If empty array, only the default model is available. Typically set in managed settings by enterprise administrators.",
+   "en": "Allowlist of models that users can select. Accepts family aliases (\"opus\" allows any opus version), version prefixes (\"opus-4-5\" allows that version and any model ID that extends it, so \"claude-opus-5\" also allows \"claude-opus-5-5\"), and full model IDs. An entry with a path before the model ID (a gateway route such as \"route/claude-opus-5\") does not allow the plain ID (\"claude-opus-5\"): list the plain ID too if some sessions send requests directly to the Anthropic API. If undefined, all models are available. If empty array, only the default model is available. Typically set in managed settings by enterprise administrators.",
    "type": "string[]"
   },
   {
@@ -382,7 +392,7 @@
   },
   {
    "key": "modelPricing",
-   "en": "Price usage at your organization's contracted rates instead of list price. Affects every spend figure Claude Code reports — /cost, the status line, the SDK total_cost_usd, --max-budget-usd, and the OpenTelemetry cost metric and events — which remain USD estimates, not an invoice (the per-Mtok price labels in /model stay at list). \"overrides\" maps a model ID to its USD-per-million-token rates (input, output, cacheRead, cacheWrite — all four required, each 0 to 10000; cacheWrite prices both 5-minute and 1-hour cache writes). A matching row is charged exactly as written; fast-mode and US-data-residency surcharges are not added on top. A key Claude Code itself uses for a built-in model — its ID such as \"claude-sonnet-4-6\", or its first-party, Bedrock (any or no region prefix), Vertex or Foundry ID — covers every dated and provider form of that model; any other key — a gateway model alias, or a spelling Claude Code does not itself use — matches that model ID only (case-insensitive), and such an exact match wins over a built-in row. On Bedrock an application inference profile is matched by its backing model. An invalid row or multiplier is reported and skipped; the rest still apply. \"multiplier\" in (0, 10] scales every computed cost, overridden or not (0.85 = 85% of the price, 1.2 = 120%). Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json), or — when none of those sets it — when supplied by a host application that manages the model provider; ignored in user, project, local and --settings sources.",
+   "en": "Price usage at your organization's contracted rates instead of list price. Affects every spend figure Claude Code reports — /cost, the status line, the SDK total_cost_usd, --max-budget-usd, and the OpenTelemetry cost metric and events — which remain USD estimates, not an invoice (the per-Mtok price labels in /model stay at list). \"overrides\" maps a model ID to its USD-per-million-token rates, each 0 to 10000. A row needs input, output, cacheRead, and cacheWrite5m and cacheWrite1h; the legacy cacheWrite is the price for whichever of those two is not set. Older versions skip a row without cacheWrite. longPrompt, with abovePromptTokens and all five rates, is for models with a different price for long prompts, such as Haiku 5.5. A matching row is charged exactly as written; fast-mode and US-data-residency surcharges are not added on top. A key Claude Code itself uses for a built-in model — its ID such as \"claude-sonnet-4-6\", or its first-party, Bedrock (any or no region prefix), Vertex or Foundry ID — covers every dated and provider form of that model; any other key — a gateway model alias, or a spelling Claude Code does not itself use — matches that model ID only (case-insensitive), and such an exact match wins over a built-in row. On Bedrock an application inference profile is matched by its backing model. An invalid row or multiplier is reported and skipped; the rest still apply. \"multiplier\" in (0, 10] scales every computed cost, overridden or not (0.85 = 85% of the price, 1.2 = 120%). Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json), or — when none of those sets it — when supplied by a host application that manages the model provider; ignored in user, project, local and --settings sources.",
    "type": "group"
   },
   {
@@ -414,10 +424,71 @@
    "max": 10000
   },
   {
+   "key": "modelPricing.overrides.*.cacheWrite5m",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "key": "modelPricing.overrides.*.cacheWrite1h",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
    "key": "modelPricing.overrides.*.cacheWrite",
    "type": "number",
    "min": 0,
    "max": 10000
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt",
+   "type": "group"
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt.input",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt.output",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt.cacheRead",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt.abovePromptTokens",
+   "type": "integer",
+   "min": 1
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt.cacheWrite5m",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "key": "modelPricing.overrides.*.longPrompt.cacheWrite1h",
+   "type": "number",
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "key": "modelCatalogUrl",
+   "en": "@internal URL of the published model-catalog document Claude Code reads for sessions the model-selector service does not serve per user: first-party sessions with no claude.ai login (an API key or Console key, an apiKeyHelper, workload identity — unless the service accepts that credential directly); Bedrock, Vertex, Foundry and Mantle sessions where the release turns the document on for the provider or CLAUDE_CODE_MODEL_CATALOG=1 opts the session in; and ANTHROPIC_BASE_URL gateway sessions and Claude Platform on AWS / Google Cloud sessions once Anthropic enables the document for them (a release that opens them, then GrowthBook tengu_delegated_quail at shadow or primary, or at any value for a file:// URL behind an ANTHROPIC_BASE_URL gateway; until that release they do not read the hosted document). Until then there, and always on the Claude apps gateway provider (its own /v1/models is the model list), a URL of the organization’s own set here is read whatever the flag says, only for what a row states about its own model: it moves no picker row, alias or default. What a row states includes a new model’s settings and, from an in-date copy that Anthropic signed, its prompt text. Sessions with a claude.ai login (the service serves them) never read it. The document is the signed JSON document Anthropic publishes at https://downloads.claude.ai/model-catalog/v1/catalog.json, or a mirror of it. Defaults to that hosted URL; a self-hosted mirror is any other https:// or http:// URL, or a file:// URL naming a local path for devices without egress. The hosted document is verified against the signing keys built into Claude Code; a self-hosted one is verified against those keys or against modelCatalogPublicKey. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); also settable with the CLAUDE_CODE_MODEL_CATALOG_URL environment variable, which managed settings override and which is verified against the built-in keys only. Reading the document at all is controlled by Anthropic per release; CLAUDE_CODE_MODEL_CATALOG=off disables it locally.",
+   "type": "string"
+  },
+  {
+   "key": "modelCatalogPublicKey",
+   "en": "@internal PEM-encoded RSA public key (SubjectPublicKeyInfo, \"-----BEGIN PUBLIC KEY-----\", at least 2048 bits) that a self-hosted model-catalog document named by modelCatalogUrl must be signed with: the \".raw-sig.json\" sidecar next to the document (the same format Claude Code release manifests use, RSASSA-PKCS1-v1_5 / SHA-512 over the context prefix and the exact document bytes) is verified against this key. Consulted only for a modelCatalogUrl set in the same managed settings — not for the hosted URL and not for a URL set only by CLAUDE_CODE_MODEL_CATALOG_URL, which are verified against the keys built into Claude Code. A value that is not such a key disables the self-hosted source. Only honored from managed settings.",
+   "type": "string"
   },
   {
    "key": "enableAllProjectMcpServers",
@@ -451,19 +522,24 @@
    "type": "boolean"
   },
   {
+   "key": "disableDirectMcpSkills",
+   "en": "When true in managed settings, Claude Code lists and loads no skill of an MCP server that it connects to directly, reads no listed file of a loaded one, and lists no directory of the server. On the Team and Enterprise plans these skills are off unless an administrator sets it to false. Connectors that Claude Code reaches through Anthropic keep their skills, and each server keeps its tools. In a user, project or local settings file it has no effect.",
+   "type": "boolean"
+  },
+  {
    "key": "managedMcpServers",
    "en": "MCP servers the organization provides to every user, keyed by server name, each with the .mcp.json entry shape; only \"http\" and \"sse\" servers are accepted (nothing that names a program to run, no ${VAR} references). Honored from managed settings only; users cannot remove them, deniedMcpServers still applies, and they need no allowedMcpServers entry. Not read in Claude Desktop's Code tab on a third-party deployment or in Cowork sessions, where Claude Desktop supplies and locks the session's MCP servers itself.",
    "type": "json"
   },
   {
    "key": "allowedMcpServers",
-   "en": "Enterprise allowlist of the MCP servers users may use. Governs servers users add (user, project and local config, --mcp-config, agent frontmatter, plugins, claude.ai connectors); servers the organization itself delivers (managedMcpServers, and managed-mcp.json entries with no ${VAR} in their command, args, url or header values) are allowed without being listed; a managed-mcp.json entry with ${VAR} in any of those must match this list. If undefined, all servers are allowed. If empty array, users can use no servers of their own. Denylist takes precedence - if a server is on both lists, it is denied.",
+   "en": "Enterprise allowlist of the MCP servers users may use. Governs servers users add (user, project and local config, --mcp-config, agent frontmatter, plugins, claude.ai connectors); servers the organization itself delivers (managedMcpServers, and managed-mcp.json entries with no ${VAR} in their command, args, url or header values) are allowed without being listed; a managed-mcp.json entry with ${VAR} in any of those must match this list. An entry found only in a project's .claude/settings.json or .claude/settings.local.json can admit a server the organization provides (managed-mcp.json, managedMcpServers, or a plugin that managed settings list in enabledPlugins) but can't keep one out. If undefined, all servers are allowed. If empty array, users can use no servers of their own. Denylist takes precedence - if a server is on both lists, it is denied. In the Claude desktop app (v5.1231.0 or later), a list in managed settings also governs local MCP servers added in the app (Settings > Developer, and desktop extensions). desktopMcpServersListScope (v6.28899.2 or later) sets where.",
    "type": "json",
    "of": "array<object>"
   },
   {
    "key": "deniedMcpServers",
-   "en": "Enterprise denylist of MCP servers that are explicitly blocked. If a server is on the denylist, it will be blocked across all scopes including enterprise. Denylist takes precedence over allowlist - if a server is on both lists, it is denied.",
+   "en": "Enterprise denylist of MCP servers that are explicitly blocked. If a server is on the denylist, it will be blocked across all scopes including enterprise. An entry found only in a project's .claude/settings.json or .claude/settings.local.json does not apply to a server the organization provides (managed-mcp.json, managedMcpServers, or a plugin that managed settings list in enabledPlugins). Denylist takes precedence over allowlist - if a server is on both lists, it is denied. In the Claude desktop app (v5.1231.0 or later), a list in managed settings also blocks local MCP servers added in the app in local Code tab sessions and the Artifact pane. With desktopMcpServersListScope set to \"all\" (v6.28899.2 or later), it also blocks the servers in the app's config file (Settings > Developer > Edit config) in every tab and, from v7.37095.0, when the app sends them to an SSH host.",
    "type": "json",
    "of": "array<object>"
   },
@@ -649,8 +725,18 @@
   },
   {
    "key": "allowManagedMcpServersOnly",
-   "en": "When true (and set in managed settings), allowedMcpServers is only read from managed settings. deniedMcpServers still merges from all sources, so users can deny servers for themselves. Users can still add their own MCP servers, but only the admin-defined allowlist applies.",
+   "en": "When true (and set in managed settings), allowedMcpServers is only read from managed settings. deniedMcpServers still merges from all sources, so users can deny servers for themselves, in user settings for a server the organization provides. Users can still add their own MCP servers, but only the admin-defined allowlist applies. In the Claude desktop app (v5.1231.0 or later), this key also covers local MCP servers added in the app, wherever the managed allowlist applies to them (see desktopMcpServersListScope). Without it, a person's own user settings can add to the managed allowlist. With it, only the managed allowlist applies.",
    "type": "boolean"
+  },
+  {
+   "key": "disableLocalMcpServers",
+   "en": "@internal When true in an administrator's managed settings (not HKCU or --managed-settings), a stdio MCP server, other than a managed-mcp.json entry with no variable in its command or arguments, loads only if the allowedMcpServers of the highest administrator source that sets one admits it.",
+   "type": "boolean"
+  },
+  {
+   "key": "desktopMcpServersListScope",
+   "en": "Claude desktop app only. Where your allow list and deny list apply to MCP servers added in the Claude desktop app. \"code\" (default): Your allow list also governs MCP servers added in the Claude desktop app, in local Code tab sessions and the Artifact pane. \"all\": Same as \"code\". Your allow list and deny list also govern MCP servers in the app's config file (Settings > Developer > Edit config), in every tab (including Chat and Cowork) and when the app sends them to an SSH host. \"off\": Your allow list doesn't govern MCP servers added in the Claude desktop app. Read only from managed settings. Any other value counts as `all`. Where sources are merged or mixed, `off` counts as `all`. Leave the key out, or set it only in the managed source that holds your list. `deniedMcpServers` applies in local Code tab sessions and the Artifact pane with every value. MCP servers that the app sends to SSH hosts are governed by these lists, and by `strictPluginOnlyCustomization` for MCP, only with `all`, and not by older versions of the app. The Claude Code CLI reads nothing from this key, but written alone in a higher managed source it makes that source lead, and Claude Code skips the managed sources beneath it. Write it only beside the list it scopes.",
+   "type": "string"
   },
   {
    "key": "allowAllClaudeAiMcps",
@@ -664,7 +750,7 @@
   },
   {
    "key": "strictPluginOnlyCustomization",
-   "en": "When set in managed settings, blocks non-plugin customization sources for the listed surfaces. Array form locks specific surfaces (e.g. [\"skills\", \"hooks\"]); `true` locks all four; `false` is an explicit no-op. Blocked: ~/.claude/{surface}/, .claude/{surface}/ (project), settings.json hooks, .mcp.json. NOT blocked: managed (policySettings) sources, plugin-provided customizations. Composes with strictKnownMarketplaces for end-to-end admin control — plugins gated by marketplace allowlist, everything else blocked here.",
+   "en": "When set in managed settings, blocks non-plugin customization sources for the listed surfaces. Array form locks specific surfaces (e.g. [\"skills\", \"hooks\"]); `true` locks all four; `false` is an explicit no-op. Blocked: ~/.claude/{surface}/, .claude/{surface}/ (project), settings.json hooks, .mcp.json. NOT blocked: managed (policySettings) sources, plugin-provided customizations. Composes with strictKnownMarketplaces for end-to-end admin control — plugins gated by marketplace allowlist, everything else blocked here. When it locks \"mcp\" (true, or an array that includes \"mcp\"), the Claude desktop app (v5.1231.0 or later) also keeps local MCP servers added in the app (Settings > Developer, and desktop extensions) out of local Code tab sessions and the Artifact pane. Connectors are not affected.",
    "type": "json",
    "union": "boolean|array"
   },
@@ -733,7 +819,8 @@
   {
    "key": "enabledPlugins",
    "en": "Enabled plugins using plugin-id@marketplace-id format. Example: { \"formatter@anthropic-tools\": true }. Only true turns on a marketplace plugin: a list of versions is accepted but leaves it off. Settings precedence is user < project < local < flag < policy, so to disable a plugin that project settings enable, set it to false in .claude/settings.local.json — setting false in ~/.claude/settings.json is overridden by the project.",
-   "type": "json"
+   "type": "json",
+   "of": "record<union>"
   },
   {
    "key": "prependPlugins",
@@ -748,14 +835,12 @@
   {
    "key": "extraKnownMarketplaces",
    "en": "Additional marketplaces to make available for this repository. Typically used in repository .claude/settings.json to ensure team members have required plugin sources.",
-   "type": "json",
-   "of": "record<unknown>"
+   "type": "json"
   },
   {
    "key": "additionalMarketplaces",
    "en": "Alias for extraKnownMarketplaces: this key is read exactly as if it were spelled extraKnownMarketplaces. Do not set both in one file — if both appear, this key is ignored with a warning. Claude Code may rewrite this key as extraKnownMarketplaces when it updates the file. Clients older than this alias ignore it, so prefer extraKnownMarketplaces while older Claude Code versions still share the same settings.",
-   "type": "json",
-   "of": "record<unknown>"
+   "type": "json"
   },
   {
    "key": "strictKnownMarketplaces",
@@ -880,6 +965,12 @@
      "value": "gateway"
     }
    ]
+  },
+  {
+   "key": "allowedAdminConsoleOrgUUIDs",
+   "en": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. Signed server-managed settings from an organization outside the list supply no MCP servers in any session. Where there is nobody to ask they keep only their restrictions, unless an app such as Claude Desktop supplies the session's provider without a claude.ai sign-in, or the session reaches the API over a Unix socket. A terminal asks before it applies changes that need approval. So also list any claude.ai or Console organization of yours that has server-managed settings. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings.",
+   "type": "json",
+   "union": "string|array"
   },
   {
    "key": "forceRemoteSettingsRefresh",
@@ -1125,7 +1216,7 @@
   },
   {
    "key": "sandbox.windows.backend",
-   "en": "Windows only: how sandboxed commands are confined. \"sandboxuser\" (default) runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Claude Code ignores \"mxc\" and uses the sandbox account, with a note in /sandbox, when this build lacks the MXC SDK, when a higher settings tier or another managed source sets network.tlsTerminate, or when an administrator requires the sandbox or locks reads (filesystem.allowManagedReadPathsOnly) unless managed settings picked \"mxc\" and no other managed source sets network.allowManagedDomainsOnly. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.tlsTerminate and network.allowLocalBinding do not apply. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
+   "en": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set, or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
    "type": "enum",
    "enum": [
     {
@@ -1166,6 +1257,11 @@
    "key": "sandbox.excludedCommands",
    "en": "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry takes a call out of the sandbox only when every command in the call matches an entry: in a Bash pipe or a chain such as `a && b`, each part needs its own match. Some calls stay sandboxed whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor duplication like `2>&1`, a heredoc included. A convenience, not a security boundary: excluded commands still go through the permission flow. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored.",
    "type": "string[]"
+  },
+  {
+   "key": "sandbox.allowManagedExcludedCommandsOnly",
+   "en": "@internal When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox: set enabled to true and allowUnsandboxedCommands to false beside it.",
+   "type": "boolean"
   },
   {
    "key": "sandbox.ripgrep",
@@ -1551,7 +1647,8 @@
   {
    "key": "pluginConfigs",
    "en": "Per-plugin configuration including MCP server user configs, keyed by plugin ID (plugin@marketplace format)",
-   "type": "json"
+   "type": "json",
+   "of": "record<union>"
   },
   {
    "key": "remote",
@@ -1592,6 +1689,11 @@
   {
    "key": "requiredMaximumVersion",
    "en": "Maximum Claude Code version allowed to start. If the running version is newer, Claude Code exits at startup with instructions to install an approved version. Only enforced from managed (policy) settings.",
+   "type": "string"
+  },
+  {
+   "key": "downloadsMirrorUrl",
+   "en": "Anthropic-run mirror from which native installs download Claude Code releases (claude install, claude update, and auto-updates), instead of https://downloads.claude.ai. Must be exactly https://claude.fedstart.com/claude-downloads (Claude for Government). Any other value stops installs and updates with an error. CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC normally turns auto-updates off, but not with this mirror set. Only read from managed (policy) settings.",
    "type": "string"
   },
   {
@@ -1862,7 +1964,7 @@
   },
   {
    "key": "precomputeArmTokens",
-   "en": "@internal Read from the flag settings only, for a host that sends /compact below the automatic threshold: the main conversation starts its background compaction summary at this many tokens, when that is sooner than it would by itself, so that /compact finds it ready. A window set below the billing boundary compacts without a background summary, and this does not change that.",
+   "en": "@internal Read from the flag settings only, for a host that sends /compact below the automatic threshold: the main conversation starts its background compaction summary at this many tokens, when that is sooner than it would by itself, so that /compact finds it ready. Once the prompt cache has expired, that summary can also compact the conversation, unless idleCompaction is false. A window set below the billing boundary compacts without a background summary, and this does not change that.",
    "type": "integer",
    "min": 1
   },
@@ -1907,7 +2009,7 @@
   },
   {
    "key": "idleCompaction",
-   "en": "Set to false to stop Claude Code from compacting a long conversation while the session is idle. Defaults to true.",
+   "en": "Set to false to stop Claude Code from compacting a long conversation while the session is idle, or before your first message when you resume one whose prompt cache has expired. Defaults to true.",
    "type": "boolean"
   },
   {
@@ -1932,7 +2034,7 @@
   },
   {
    "key": "fileCheckpointingEnabled",
-   "en": "Snapshot files before edits so /rewind can restore them",
+   "en": "Snapshot files before edits so /rewind can restore them. In a session an SDK starts, only an administrator's false applies",
    "type": "boolean"
   },
   {
@@ -2031,6 +2133,22 @@
     },
     {
      "value": "refuse"
+    }
+   ]
+  },
+  {
+   "key": "remoteMessageReceipts",
+   "en": "@internal Delivery notices for messages between this session and cloud or Remote Control sessions. 'on' (default): notices, local ones too, start at most 30 turns an hour and one for each recipient that holds. 'always': neither limit, so two sessions can keep waking each other. 'off': no notices about those sessions, and no reports on messages received through them; the limits still apply to local ones. Read only from managed and user settings; --settings counts only with 'off'.",
+   "type": "enum",
+   "enum": [
+    {
+     "value": "on"
+    },
+    {
+     "value": "always"
+    },
+    {
+     "value": "off"
     }
    ]
   },

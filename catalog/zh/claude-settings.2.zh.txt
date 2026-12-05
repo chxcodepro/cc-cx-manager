@@ -1,0 +1,21 @@
+# Claude Code 2.1.337 新增设置
+permissions.workingDirectoriesExclude | 工作目录排除路径 | permissions | 宿主程序通过 --settings 或会话控制接口传入的绝对路径列表；把指定文件或目录视为工作目录之外。仅在工作目录读写限制开启时生效，不授予访问权限，也不改变沙箱规则。普通设置文件中无效。 | | | tags=internal,security ;; ex=["/absolute/path/private"]
+additionalDirectoryConfigRoots | 附加目录配置来源 | enterprise | 仅供宿主通过 --settings 或会话控制接口传入：把附加目录映射到另一个检出的绝对路径，从那里读取技能、命令、代理和插件设置；不改变文件访问权限。普通设置文件中无效。 | | | tags=internal ;; ex={"/absolute/path/extra":"/absolute/path/checkout"}
+modelPricing.overrides.*.cacheWrite5m | 五分钟缓存写入价 | model | 每百万 token 的五分钟缓存写入价格（美元）。未提供时回退到旧字段 cacheWrite。 | | | u=$/MTok
+modelPricing.overrides.*.cacheWrite1h | 一小时缓存写入价 | model | 每百万 token 的一小时缓存写入价格（美元）。未提供时回退到旧字段 cacheWrite。 | | | u=$/MTok
+modelPricing.overrides.*.longPrompt | 长提示计价 | model | 模型对长提示单独计价时使用，必须提供阈值和输入、输出、缓存读取及两种缓存写入价格。 | | | tags=advanced
+modelPricing.overrides.*.longPrompt.input | 长提示输入单价 | model | 长提示每百万输入 token 的价格（美元）。 | | | u=$/MTok
+modelPricing.overrides.*.longPrompt.output | 长提示输出单价 | model | 长提示每百万输出 token 的价格（美元）。 | | | u=$/MTok
+modelPricing.overrides.*.longPrompt.cacheRead | 长提示缓存读取价 | model | 长提示每百万缓存读取 token 的价格（美元）。 | | | u=$/MTok
+modelPricing.overrides.*.longPrompt.abovePromptTokens | 长提示计价阈值 | model | 提示 token 数超过此值时使用 longPrompt 中的价格。 | | | u=tokens
+modelPricing.overrides.*.longPrompt.cacheWrite5m | 长提示五分钟缓存价 | model | 长提示每百万 token 的五分钟缓存写入价格（美元）。 | | | u=$/MTok
+modelPricing.overrides.*.longPrompt.cacheWrite1h | 长提示一小时缓存价 | model | 长提示每百万 token 的一小时缓存写入价格（美元）。 | | | u=$/MTok
+modelCatalogUrl | 模型目录地址 | model | 托管策略指定的已签名模型目录地址，可用 HTTP、HTTPS 或 file:// 镜像。是否读取目录还取决于版本、服务商和官方开关；自托管签名公钥需在同一策略中设置。 | | | tags=managed-only,internal ;; scopes=managed ;; ph=<YOUR_MODEL_CATALOG_URL>
+modelCatalogPublicKey | 模型目录验签公钥 | model | 验证同一托管策略中 modelCatalogUrl 指向的自托管模型目录。使用 PEM 格式、至少 2048 位的 RSA 公钥；格式无效会禁用自托管来源。 | | | tags=managed-only,internal,security ;; scopes=managed
+disableDirectMcpSkills | 禁用直连 MCP 技能 | mcp | 在托管策略中禁止列出、加载直连 MCP 服务器的技能及读取技能文件；服务器工具仍可用，经过 Anthropic 的连接器技能不受影响。Team 和 Enterprise 默认禁用，管理员可设为 false 开启。 | | | tags=managed-only ;; scopes=managed
+disableLocalMcpServers | 限制本地 MCP 服务 | mcp | 仅本机管理员托管策略生效：stdio MCP 服务器需匹配管理员的 allowedMcpServers。命令和参数均无变量的 managed-mcp.json 条目例外；HKCU 和 --managed-settings 不生效。 | | | tags=managed-only,internal,security ;; scopes=managed
+desktopMcpServersListScope | 桌面 MCP 名单范围 | enterprise | 决定管理员 MCP 名单在 Claude 桌面端的适用范围：code 默认用于本地 Code 会话与 Artifact；all 还涵盖各标签页的应用配置及受支持版本的 SSH 转发；off 不用允许名单限制桌面添加的服务，拒绝名单仍约束本地 Code 与 Artifact。与名单写在同一托管来源中。 | | | tags=managed-only,desktop ;; scopes=managed ;; type=enum ;; enum=code:Code 与 Artifact,all:所有支持的入口,off:不应用允许名单 ;; def="code"
+allowedAdminConsoleOrgUUIDs | 管理控制台组织限制 | auth | 本机托管策略允许登录并接收管理设置的组织 UUID，可写一个字符串或数组。空列表不允许任何组织；不限制 API Key 或普通 claude.ai 登录。forceLoginOrgUUID 已设置时忽略此项；服务端托管策略不生效。 | | | tags=managed-only,internal,security ;; scopes=managed ;; ex=["<YOUR_ORG_UUID>"]
+sandbox.allowManagedExcludedCommandsOnly | 仅用托管沙箱排除 | sandbox | 为 true 时只采用托管策略中的 excludedCommands，忽略用户、项目、本地和 --settings 的排除项，并禁止 /sandbox exclude。不会自动启用沙箱；需另设 enabled 与 allowUnsandboxedCommands。 | | | tags=managed-only,internal,security ;; scopes=managed
+downloadsMirrorUrl | 原生安装下载镜像 | updates | 仅托管策略生效：原生安装、更新和自动更新改从 Anthropic 政府版镜像下载。唯一合法值为 https://claude.fedstart.com/claude-downloads；其他地址会使安装和更新失败。 | | | tags=managed-only ;; scopes=managed
+remoteMessageReceipts | 远程消息送达通知 | remote | on 默认开启通知，远程通知每小时最多唤醒 30 回合且每位暂停接收者一次；always 取消这两个上限，可能互相反复唤醒；off 关闭远程送达通知。本地消息仍受限。读取用户和托管设置；--settings 仅接受 off。 | | | tags=internal ;; scopes=user,managed ;; enum=on:有限通知,always:无限通知,off:关闭远程通知 ;; def="on"

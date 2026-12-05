@@ -36,7 +36,9 @@ function readJson(p) {
 export function loadBase(name) {
   const bundled = readJson(path.join(BASE_DIR, `${name}.base.json`));
   const cached = readJson(path.join(cacheDir(), `${name}.base.json`));
-  if (cached && (!bundled || compareVersions(cached.meta?.version || '0', bundled.meta?.version || '0') > 0)) {
+  const versionDiff = compareVersions(cached?.meta?.version || '0', bundled?.meta?.version || '0');
+  const generatedAt = (base) => Date.parse(base?.meta?.generatedAt || '') || 0;
+  if (cached && (!bundled || versionDiff > 0 || (versionDiff === 0 && generatedAt(cached) > generatedAt(bundled)))) {
     return { ...cached, from: 'cache', bundledVersion: bundled?.meta?.version };
   }
   return bundled ? { ...bundled, from: 'bundled' } : { meta: {}, items: [], from: 'none' };

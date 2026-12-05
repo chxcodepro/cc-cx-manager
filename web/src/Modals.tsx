@@ -296,7 +296,7 @@ export function VersionsModal({ versions, onClose, onRefresh, refreshing, onSync
         </tbody>
       </table>
       <div className="row-between" style={{ marginTop: 12 }}>
-        <span className="muted small">「同步最新参数」会读取本机 Claude Code 程序内置的 settings 定义、本机 Codex 的功能开关列表，并下载与已安装 Codex 版本对应的官方 schema 和最新环境变量文档。新增参数会以「新参数」标注并显示官方英文说明。</span>
+        <span className="muted small">「同步最新参数」会同步与本机已安装版本对应的配置项、功能开关及官方默认值，并更新 Claude Code 和 Codex 的环境变量目录。新增参数会以「新参数」标注并显示官方英文说明。</span>
         <div className="btn-row">
           {onClearCache && Object.values(catalogsMeta).some((c) => c.meta.some((m) => m.from === 'cache')) && (
             <button className="btn" disabled={syncing} onClick={onClearCache} title="删除本机同步生成的参数目录，改回程序自带的版本">恢复内置目录</button>

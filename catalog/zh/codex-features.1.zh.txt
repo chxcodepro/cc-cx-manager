@@ -1,0 +1,20 @@
+# Codex 0.174.0 新增功能开关，默认值与阶段来自对应版本源码
+features.statsig_gates | 获取 Statsig 决策 | features | 开发中：为当前运行环境获取 Statsig 功能决策。 | | | tags=internal
+features.per_environment_context | 分环境权限上下文 | features | 开发中：分别描述每个所选环境的文件系统和权限。 | |
+features.compact_filesystem_context | 精简文件权限上下文 | features | 开发中：描述一致的 workspace-write 权限时减少重复路径和嵌套 XML。 | |
+features.connector_tool_result_passthrough | 连接器结果元数据 | features | 开发中：记录已执行的工具调用，并将符合条件的连接器结果附在元数据中。 | |
+features.code_mode_mcp_result_dedup | MCP 结果去重 | features | 开发中：Code Mode 已打印原始结果时，省略重复的 MCP 文本后备输出。 | |
+features.restored_history_prewarm | 恢复历史预热 | features | 开发中：冷启动恢复线程时，在首次生成前预热已保存的历史记录。 | |
+features.code_mode_all_tools_schema | 完整工具类型签名 | features | 开发中：为 ALL_TOOLS 中的每个工具单独暴露 TypeScript 签名。 | |
+features.web_search_indexed_default | 默认优先索引搜索 | features | 允许升级隐式缓存搜索默认方式时，优先使用索引搜索。 | |
+features.realtime_frames_local | 本地实时帧历史 | features | 开发中：把分页的本地线程纳入统一的实时帧历史。 | |
+features.catalog_apps_instructions | 目录中的 Apps 指令 | features | 开发中：使用所选模型目录条目中的 Apps 使用说明。 | |
+features.mcp_shared_repl_cwd | 共享 REPL 工作目录 | features | 共享 REPL 服务器使用 app-server 启动时固定的目录。 | |
+features.daemon_updates | 守护进程更新策略 | features | 控制守护进程的自动与显式更新。只应通过管理员 requirements 设置，普通用户 config.toml 中不应设置。 | | | tags=managed-only ;; scopes=managed
+features.defer_image_generation | 延迟加载图片生成 | features | 开发中：在 Code Mode 中按需加载图片生成工具定义。 | |
+features.file_backed_tool_audio | 工具音频文件持久化 | features | 开发中：允许宿主附件存储在持久化前准备新的工具音频。 | |
+features.safe_image_decoder | 安全图片解码 | features | 开发中：使用经过审核的图片清理器规范化提示中的图片。 | | | tags=security
+features.guardian_native_action_framing | 原生操作审查上下文 | features | 已移除的兼容开关。原生 MAv2 审查现在自动包含待执行调用的上下文。 | | | dep=新版自动处理，设置此开关无效果
+features.guardian_nested_approval_context | 嵌套调用审查上下文 | features | 开发中：在嵌套 Guardian 审批中加入经过验证的外层调用信息。 | | | tags=security
+features.guardianv3.shadow_enabled | Guardian V3 影子审查 | features | 开发中：在现有自动审查器旁观察 Guardian V3；功能名中的点属于键名本身。 | | | tags=security
+features.utc_environment_date | 上下文使用 UTC 日期 | features | 开发中：模型可见的环境上下文使用 UTC 日期。 | |
